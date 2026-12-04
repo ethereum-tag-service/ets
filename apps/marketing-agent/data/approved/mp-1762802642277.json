@@ -1,0 +1,14 @@
+{
+  "id": "mp-1762802642277",
+  "voice": "mikepaler",
+  "platform": "farcaster",
+  "content": "Sometimes, you gotta ditch the automatic for the manual. Swapped out fancy watchers for good ol' polling. Like trading a Tesla for a bicycle. #smoketest16 is the first ride.",
+  "status": "approved",
+  "createdAt": "2025-11-10T19:24:02.277Z",
+  "metadata": {
+    "generator": "voice-mikepaler",
+    "signalType": "github",
+    "significance": 7,
+    "llmGenerated": true
+  }
+}

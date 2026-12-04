@@ -1,0 +1,172 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+**/node_modules
+/.pnp
+.pnp.js
+
+logs
+
+# misc
+.DS_Store
+*.pem
+
+# Temporal processor checkpoint files
+.checkpoint/
+
+# cass-memory project playbook (local agent learning)
+.cass/
+
+# Stack runtime files (PIDs, state, logs, metrics)
+.stack/pids/
+.stack/state/
+.stack/logs/
+.stack/metrics/
+
+# Data-api fork block (generated at runtime)
+apps/data-api/.fork-block
+
+# Cloud deployment sensitive files (Fly.io, Temporal Cloud)
+*.pem
+*.pem.b64
+*.key
+*.key.b64
+client.pem*
+client.key*
+.env.cloud
+.env.cloud.*
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env
+
+# Reference implementations (not part of production code)
+packages/hardhat-example/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.staging
+.env.staging.local
+
+# Vercel
+.vercel
+.turbo
+
+# typescript
+*.tsbuildinfo
+
+# Vocs build files
+**/vocs.config.ts.timestamp-*
+
+node_modules
+packages/**/data
+packages/*/dist
+packages/*/node_modules
+packages/.pnpm-debug.log
+
+# Hardhat files
+packages/contracts*/*.txt
+packages/contracts*/cache*
+packages/contracts*/artifacts/
+packages/contracts*/deployments/localhost/
+**/deployments/**/solcInputs/*.json
+packages/contracts*/typechain-types
+packages/contracts*/export/chainConfig/localhost.json
+# Hardhat Ignition — track real network deployments, ignore ephemeral ones.
+# Per Hardhat docs: "the recommended way is committing the entire ./ignition/deployments directory"
+# Real deployments (chain-84532 Base Sepolia, chain-8453 Base Mainnet) are tracked.
+**/ignition/deployments/chain-31337/
+**/ignition/deployments/fork-*/
+
+#packages/contracts*/.openzeppelin/
+packages/contracts/docs
+
+# subgraph
+packages/subgraph/subgraph.yaml
+packages/subgraph/src/generated/*
+packages/subgraph/abi/*
+apps/data-api/src/generated/*
+
+# Matchstick test artifacts (large binaries, downloaded at test time)
+apps/data-api/binary-linux-*
+apps/data-api/tests/.bin/
+apps/data-api/tests/.docker/
+apps/data-api/tests/.latest.json
+
+# Frontend Files
+
+# testing
+packages/*/coverage
+
+# next.js
+out
+dist
+.next
+
+# production
+packages/*/build
+apps/*/build
+examples/*/build
+
+# contracts
+# packages/app/src/contracts/*
+apps/.pnpm-debug.log
+apps/app/artifacts/@openzeppelin/*
+apps/app/artifacts/build-info/*
+apps/app/artifacts/hardhat/*
+apps/app/artifacts/**/*.dbg.json
+apps/app/src/contracts.ts
+
+
+# Research directory
+research/
+apps/data-api/generated/**
+
+# Logs
+*.log
+dev-debug.log
+# Dependency directories
+node_modules/
+# Environment variables
+# Editor directories and files
+.idea
+.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+# OS specific
+
+# Task files
+# tasks.json
+# tasks/ 
+.mcp.json
+.env*.local
+
+# Alertmanager secrets
+infrastructure/alertmanager/discord_webhook_url
+infrastructure/.env
+
+# The authoritative bd graph lives in the main worktree and is backed up
+# outside Git. Historical br files are preserved in the cutover archive.
+.beads/
+.beads.gate.lock
+
+# bv (beads viewer) local config and caches
+.bv/
+
+# NTM runtime data (logs, summaries, rate limits, human inbox)
+.ntm/
+
+# Claude Code runtime locks (created by /loop and similar mechanisms)
+.claude/scheduled_tasks.lock
+.ga-measurement-ids.local
+
+# Observatory wallet list (real addresses stay local; see wallets.example.json)
+apps/ets-observatory/config/wallets.local.json

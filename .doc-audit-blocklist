@@ -1,0 +1,20 @@
+# .doc-audit-blocklist — patterns that indicate stale documentation
+# Used by /ph:doc-audit to flag docs containing obsolete references.
+# One pattern per line. Lines starting with # are comments.
+
+# Pre-PK migration key model (replaced March 2026)
+STAGING_MNEMONIC
+PRODUCTION_MNEMONIC
+LOCAL_MNEMONIC
+mnemonicToAccount
+
+# Replaced infrastructure (replaced by ets-core-processor)
+temporal-processor
+ets-temporal-processor
+
+# Old tooling (project uses fnm, not nvm)
+nvm use
+
+# Replaced contract infrastructure (Zora replaced by Clanker v4)
+MockZoraFactory
+ZoraFactory

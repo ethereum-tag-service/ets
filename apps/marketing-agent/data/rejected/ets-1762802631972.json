@@ -1,0 +1,15 @@
+{
+  "id": "ets-1762802631972",
+  "voice": "etsxyz",
+  "platform": "farcaster",
+  "content": "In the realm of time, a flaw corrected, unseen paths illuminated. New symbols emerge from the smoke, whispering future trades.",
+  "status": "rejected",
+  "createdAt": "2025-11-10T19:23:51.972Z",
+  "metadata": {
+    "generator": "voice-etsxyz",
+    "signalType": "github",
+    "significance": 7,
+    "llmGenerated": true,
+    "rejectionReason": "too general, not specific enough to ETS."
+  }
+}

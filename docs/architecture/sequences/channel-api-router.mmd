@@ -1,0 +1,86 @@
+%% ETS Channel API v1 router-funded write path
+sequenceDiagram
+    autonumber
+
+    actor Agent as Agent / Client
+    participant API as Channel API
+    participant Store as Operation Ledger
+    participant Broadcaster as Router Tx Submitter
+    participant Router as SettlementRouter
+    participant USDC as USDC
+    participant Uni as Uniswap V3
+    participant Channel as ETSChannel
+    participant Policy as ChannelApiPolicyPlugin
+    participant ETS as ETS Core
+    participant Watcher as Router Watcher
+    participant Finality as Finality Tracker
+    participant Subgraph as Subgraph / data-api
+    participant Observatory as ETS Observatory
+
+    Agent->>API: POST /channels/{channelRef}/quote<br/>request + payload
+    API-->>Agent: 200 QuoteResponse<br/>requestHash + policyRevision + quoteExpiresAt
+    Note over API: /quote is stateless.<br/>No operation row is created.
+
+    Agent->>API: POST /channels/{channelRef}/tx-plan<br/>X-Idempotency-Key + request + payload
+    API->>Store: create operation<br/>status=planned, requestHash, policyRevision
+    Store-->>API: operationId
+    API-->>Agent: 200 TxPlanResponse<br/>operationId + status=planned + requestHash + policyRevision<br/>payerIntentTemplate + usdcAuthorizationTemplate
+    Note over API,Store: /tx-plan is the durable router entrypoint.<br/>Router flow never silently demotes to sponsored.
+
+    Agent->>Agent: Sign AuthorizedTagRequest<br/>+ RouterExecutionIntent + EIP-3009 auth
+    Agent->>Broadcaster: Hand off signed router payload<br/>(or self-submit)
+    Broadcaster->>Router: executeWithUSDC(...request, payload, auth,<br/>payerIntent, usdcAuthorization)
+    activate Router
+    Router->>Policy: Validate router mode, apiEnabled, router submitter,<br/>policyRevision freshness, requestHash unused
+
+    alt Router disabled or plan is stale
+        Policy-->>Router: revert ROUTER_PAUSED | FUNDING_MODE_DISABLED | STALE_PLAN
+        Router-->>Broadcaster: tx reverts
+        deactivate Router
+        Note over API,Router: No fallback to sponsored or hidden retry.<br/>Recovery stays on GET /operations/{operationId}.
+    else Router execution accepted
+        Router->>USDC: transferWithAuthorization(payer => router)
+        Router->>Uni: exactOutput swap USDC -> WETH
+        Router->>Router: unwrap WETH -> ETH
+        Router->>Channel: top up channel + applyTags(request, payload, auth)
+        activate Channel
+        Channel->>Policy: validateAndConsume(request, payload, auth)
+        Policy-->>Channel: authorized
+        Channel->>ETS: apply tagging records + emit requestHash-linked events
+        ETS-->>Channel: taggingRecordIds[]
+        Channel-->>Router: success
+        Router-->>Broadcaster: txHash
+        deactivate Channel
+        deactivate Router
+
+        alt Client attests first
+            Agent->>API: POST /operations/{operationId}/attest<br/>X-Idempotency-Key + txHash
+            API->>API: Verify router address, payer binding,<br/>requestHash, and receipt logs
+            alt Attestation mismatch
+                API-->>Agent: 409 ATTESTATION_MISMATCH
+                Note over Store: status remains planned until a valid tx is observed<br/>or the plan expires.
+            else Attestation verified
+                API->>Store: set txHash<br/>status=external_submitted
+                API-->>Agent: 200 OperationResponse<br/>operationId + txHash + status=external_submitted
+            end
+        else Watcher observes first
+            Watcher->>Watcher: Poll router + channel events<br/>correlate by requestHash
+            Watcher->>Store: set txHash<br/>status=observed
+        end
+
+        Watcher->>Store: status=confirmed
+        Finality->>Store: status=finalized
+        Store->>Store: status=completed
+        ETS-->>Subgraph: Index RequestAuthorized + TaggingRecord events
+        Watcher->>Observatory: Emit correlation + finality metrics<br/>operationId + requestHash + txHash
+        Store->>Observatory: Emit state transitions<br/>planned -> confirmed -> finalized -> completed
+        API-->>Agent: GET /operations/{operationId}<br/>returns requestHash + txHash + final status
+
+        alt Receipt ancestry changes
+            Finality->>Store: status=reorged
+        else No valid tx before planExpiresAt
+            Watcher->>Store: status=expired
+        end
+    end
+
+    Note over API,Router: Rollback and pause touchpoints:<br/>CHANNEL_API_ENABLED=false, channel apiEnabled=false,<br/>router funding disable, disableRouterSubmitterEmergency(...),<br/>router pause, CHANNEL_API_WRITE_FROZEN=true

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [".env"],
+  "tasks": {
+    "build": {
+      "outputs": ["dist/**", ".next/**", "apps/site/**"],
+      "dependsOn": ["^build"]
+    },
+    "dev": {
+      "cache": false
+    },
+    "test": {},
+    "lint": {
+      "outputs": [],
+      "dependsOn": []
+    }
+  }
+}

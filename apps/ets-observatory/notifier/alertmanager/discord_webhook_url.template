@@ -1,0 +1,11 @@
+# DISCORD WEBHOOK SETUP
+#
+# 1. Create a Discord webhook: Server Settings > Integrations > Webhooks
+# 2. Copy the webhook URL (do NOT append /slack - the bridge handles conversion)
+# 3. Add to infrastructure/.env:
+#
+#    DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/YOUR_ID/YOUR_TOKEN
+#
+# 4. Restart: docker compose -f infrastructure/docker-compose.yml up -d
+#
+# Note: This template is for reference only. The actual URL goes in .env

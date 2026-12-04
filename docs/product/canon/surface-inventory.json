@@ -1,0 +1,141 @@
+{
+  "status": "current",
+  "last_verified": "2026-11-24",
+  "purpose": "Inventory of ETS product surfaces and the active apps and services in this repository. See launch-truth.json for status and claim boundaries, and 04-launch-constellation.md for markets, jobs, and priority.",
+  "surfaces": [
+    "ets-core",
+    "subgraph",
+    "tag-coin-minter",
+    "channel-api",
+    "explorer",
+    "tagcaster",
+    "channel-manager",
+    "launch-shell"
+  ],
+  "removed_surfaces": [
+    {
+      "id": "ets-core-processor",
+      "removed_by": "ets-ount.12",
+      "note": "Deleted with ETS_PROCESSOR_KEY in ets-ount.12; EVENT_PROCESSOR_ROLE was removed from the contracts in ets-ount.6. External cleanup is docs/deployment/ETS-CORE-PROCESSOR-DECOMMISSION.md"
+    }
+  ],
+  "external_surfaces": [
+    {
+      "id": "tagcaster",
+      "moved_by": "ets-jzt6",
+      "note": "Tagcaster is an external app adapter: github.com/ethereum-tag-service/tagcaster. apps/tagcaster-processor and apps/tagcaster-research left this repository."
+    },
+    {
+      "id": "tag-coin-minter",
+      "moved_by": "ets-zpdc.30",
+      "note": "t4.ag is an external app: github.com/ethereum-tag-service/t4ag. It reads the public data endpoint. apps/t4ag left this repository."
+    }
+  ],
+  "workspaces_note": "Every pnpm workspace member (pnpm-workspace.yaml) plus active non-package directories that run or configure services. Entries with \"pnpm_member\": false have no package.json and are listed because they are active operational surfaces.",
+  "workspaces": [
+    {
+      "path": "packages/contracts",
+      "surface": "ets-core",
+      "role": "Protocol contracts, Ignition deployments, ABI and address exports",
+      "dependency": "protocol"
+    },
+    {
+      "path": "apps/data-api",
+      "surface": "subgraph",
+      "role": "Subgraph indexing tagging records and target-data observations",
+      "dependency": "indexing"
+    },
+    {
+      "path": "apps/channel-api",
+      "surface": "channel-api",
+      "role": "Optional HTTP Channel API: discovery, quote, tx-plan, sponsored tagging, operation recovery. Parked 2026-11-27: code retained, not deployed",
+      "dependency": "optional_adapter"
+    },
+    {
+      "path": "apps/explorer",
+      "surface": "explorer",
+      "role": "Tagscan read-only explorer, including observations with provenance",
+      "dependency": "optional_adapter"
+    },
+    {
+      "path": "apps/site",
+      "surface": "launch-shell",
+      "role": "Public landing site",
+      "dependency": "optional_adapter"
+    },
+    {
+      "path": "packages/ets-cli",
+      "surface": null,
+      "role": "Operator and developer CLI, including tagging with target data",
+      "dependency": "optional_adapter"
+    },
+    {
+      "path": "packages/channel-api-types",
+      "surface": null,
+      "role": "Shared request schema, target-data encoding and validation, hash fixtures",
+      "dependency": "library"
+    },
+    {
+      "path": "packages/channel-api-client",
+      "surface": null,
+      "role": "Client helpers for the Channel API",
+      "dependency": "library"
+    },
+    {
+      "path": "packages/config",
+      "surface": null,
+      "role": "Shared monorepo configuration",
+      "dependency": "library"
+    },
+    {
+      "path": "apps/ets-observatory",
+      "surface": null,
+      "role": "Operational monitoring: collectors, Prometheus and Grafana config, flow dashboard",
+      "dependency": "operations",
+      "pnpm_member": false
+    },
+    {
+      "path": "infrastructure",
+      "surface": null,
+      "role": "Local Postgres (Channel API on 5435), Prometheus, Grafana, Alertmanager, Anvil",
+      "dependency": "operations",
+      "pnpm_member": false
+    },
+    {
+      "path": "test",
+      "surface": null,
+      "role": "@ets/integration-tests: integration test workspace (currently config and validation fixtures; rewrite owned by ets-ount.13)",
+      "dependency": "internal_tool"
+    },
+    {
+      "path": "examples/api",
+      "surface": null,
+      "role": "Subgraph query examples; members examples/api, examples/api/fetch, examples/api/apollo-client",
+      "dependency": "internal_tool"
+    },
+    {
+      "path": "apps/marketing-agent",
+      "surface": null,
+      "role": "Marketing automation and content generation",
+      "dependency": "internal_tool"
+    },
+    {
+      "path": "apps/clanker-research",
+      "surface": null,
+      "role": "Clanker deployment research scripts",
+      "dependency": "internal_tool"
+    },
+    {
+      "path": "packages/brand",
+      "surface": null,
+      "role": "Logos",
+      "dependency": "library"
+    },
+    {
+      "path": "packages/tsconfig",
+      "surface": null,
+      "role": "Shared TypeScript configuration",
+      "dependency": "library"
+    }
+  ]
+}

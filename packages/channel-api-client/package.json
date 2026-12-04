@@ -1,0 +1,35 @@
+{
+  "name": "@ethereum-tag-service/channel-api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Framework-agnostic client helpers for the ETS Channel API, including a per-tagger batching helper that coalesces single records into multi-record envelopes",
+  "author": "Ethereum Tag Service <team@ets.xyz>",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "test": "pnpm build && node --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ethereum-tag-service/channel-api-types": "workspace:*"
+  },
+  "devDependencies": {
+    "@ethereum-tag-service/tsconfig": "workspace:*",
+    "@types/node": "^22.18.0",
+    "typescript": "~5.8.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

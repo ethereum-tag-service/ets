@@ -1,0 +1,31 @@
+# snapshot before 2026-11-25T20:20:44Z
+## fly apps
+ NAME                               │ OWNER    │ STATUS    │ LATEST DEPLOY     
+ ets-core-db-staging                │ personal │ deployed  │                   
+ ets-core-processor-staging         │ personal │ suspended │ Oct 5 2026 03:03  
+ ets-observatory-grafana-staging    │ personal │ suspended │ Mar 7 2026 18:04  
+ ets-observatory-prometheus-staging │ personal │ deployed  │ Mar 5 2026 03:44  
+ ets-tagcaster-research             │ personal │ suspended │ Dec 16 2025 05:33 
+ tagcaster-db-staging               │ personal │ deployed  │                   
+ tagcaster-processor-staging        │ personal │ suspended │ May 18 2026 03:55 
+
+## fly machines ets-core-processor-staging
+winter-bush-419 stopped updated=2026-11-19T02:04:32Z
+## fly machines tagcaster-processor-staging
+winter-glitter-6145 stopped updated=2026-11-19T02:11:07Z
+winter-bird-5526 stopped updated=2026-11-19T02:14:03Z
+## fly machines ets-tagcaster-research
+(no machines)
+## channel api endpoints
+https://api.ets.xyz/healthz 404
+https://api-staging.ets.xyz/healthz 404
+## local processes (channel-api|tagcaster|processor|fastify)
+(none)
+## local containers
+ets-anvil Exited (0) 25 hours ago
+ets-core-postgres Exited (0) 26 hours ago
+ets-tagcaster-postgres Exited (0) 26 hours ago
+## systemd ets units
+ets-beads-aclfix.path                                                                                                                     loaded    failed   failed    Watch .beads for files recreated with mode 600
+ets-beads-aclfix.service                                                                                                                  loaded    failed   failed    Repair .beads shared permissions (ubuntu <-> etsmcp)
+ets-mcp.service                                                                                                                           loaded    active   running   ETS monorepo MCP server (claude.ai custom connector)

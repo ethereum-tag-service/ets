@@ -1,0 +1,42 @@
+{
+  "name": "@ethereum-tag-service/marketing-agent",
+  "version": "0.1.0",
+  "description": "Marketing automation and content generation system for ETS",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "ets-md": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "test": "vitest",
+    "postbuild": "chmod +x dist/cli.js"
+  },
+  "keywords": ["marketing", "automation", "content", "social", "ets"],
+  "author": "Mad Max",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "@commander-js/extra-typings": "^12.0.0",
+    "@neynar/nodejs-sdk": "^3.80.0",
+    "chalk": "^5.3.0",
+    "commander": "^12.0.0",
+    "dotenv": "^16.6.1",
+    "graphql": "^16.12.0",
+    "graphql-request": "5.0.0",
+    "openai": "^6.8.1",
+    "simple-git": "^3.20.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "tsx": "^4.6.2",
+    "typescript": "^5.3.2",
+    "vitest": "^1.0.4"
+  }
+}

@@ -1,0 +1,93 @@
+%% ETS Channel API v1 sponsored write path
+sequenceDiagram
+    autonumber
+
+    actor Client as Client / Channel Backend
+    participant Signer as Authorized Signer
+    participant API as Channel API
+    participant Store as Operation Ledger
+    participant Submitter as API Submitter Pool
+    participant Broadcaster as Third-party Broadcaster
+    participant Channel as ETSChannel
+    participant Policy as ChannelApiPolicyPlugin
+    participant ETS as ETS Core
+    participant Watcher as Operation Watcher
+    participant Finality as Finality Tracker
+    participant Subgraph as Subgraph / data-api
+    participant Observatory as ETS Observatory
+
+    Client->>API: POST /channels/{channelRef}/quote<br/>request + payload
+    API-->>Client: 200 QuoteResponse<br/>requestHash + policyRevision + quoteExpiresAt
+    Note over API: /quote is stateless.<br/>No operation row is created.
+
+    Signer->>Client: Sign AuthorizedTagRequest<br/>(and delegation when attributionMode=delegated)
+    Client->>API: POST /channels/{channelRef}/tag<br/>X-Idempotency-Key + request + payload + auth
+    API->>Store: create operation<br/>status=received, requestHash, policyRevision
+    API->>Policy: Preflight apiEnabled, sponsored enabled,<br/>attribution enabled, signer validity, caps, channel balance
+
+    alt Preflight rejection
+        Policy-->>API: typed error
+        API->>Store: status=failed
+        API-->>Client: 4xx/5xx typed error
+        Note over API: No fallback to router-funded, self-funded,<br/>or weaker attribution.
+    else Authorized
+        API->>Store: status=authorized
+
+        alt Third party broadcasts the same envelope first
+            Broadcaster->>Channel: applyTags(request, payload, auth)
+            activate Channel
+            Channel->>Policy: validateAndConsume(request, payload, auth)
+            Policy-->>Channel: authorized
+            Channel->>ETS: apply tagging records + emit requestHash-linked events
+            ETS-->>Channel: taggingRecordIds[]
+            Channel-->>Broadcaster: txHash
+            deactivate Channel
+
+            API->>Submitter: broadcast same envelope
+            Submitter->>Channel: applyTags(request, payload, auth)
+            Channel-->>Submitter: revert SIGNATURE_REPLAYED
+            Watcher->>Watcher: Correlate external success by requestHash
+            Watcher->>Store: set txHash + gasSponsor<br/>status=externally_completed<br/>finality.status=confirmed
+            Finality->>Store: finality.status=finalized
+            ETS-->>Subgraph: Index RequestAuthorized + TaggingRecord events
+            Watcher->>Observatory: Emit preemption metrics<br/>operationId + requestHash + txHash
+            Store->>Observatory: Emit externally_completed state
+            API-->>Client: GET /operations/{operationId}<br/>returns status=externally_completed
+        else API submitter path
+            API->>Submitter: broadcast signed envelope
+
+            alt Transport outcome is ambiguous
+                Submitter--x API: unknown RPC outcome
+                API->>Store: status=submission_unknown
+                API-->>Client: 202 OperationResponse<br/>operationId + status=submission_unknown
+                Watcher->>Store: later resolves by requestHash or txHash
+                Watcher->>Observatory: Emit submission_unknown metrics
+            else Tx accepted
+                Submitter->>Channel: applyTags(request, payload, auth)
+                activate Channel
+                Channel->>Policy: validateAndConsume(request, payload, auth)
+                Policy-->>Channel: authorized
+                Channel->>ETS: apply tagging records + emit events
+                ETS-->>Channel: taggingRecordIds[]
+                Channel-->>Submitter: txHash
+                deactivate Channel
+
+                API->>Store: set txHash<br/>status=submitted
+                Watcher->>Store: status=confirmed
+                Finality->>Store: status=finalized
+                Store->>Store: status=completed
+                ETS-->>Subgraph: Index RequestAuthorized + TaggingRecord events
+                Watcher->>Observatory: Emit submit + finality metrics<br/>operationId + requestHash + txHash
+                Store->>Observatory: Emit state transitions<br/>received -> authorized -> submitted -> completed
+                API-->>Client: 200 TagResponse or 202 recovery handle<br/>operationId + txHash
+            end
+        end
+
+        alt Execution reverts after broadcast
+            Watcher->>Store: status=failed
+        else Receipt ancestry changes
+            Finality->>Store: status=reorged
+        end
+    end
+
+    Note over API,Submitter: Sponsored authorization is signature-based.<br/>Any broadcaster can submit a valid envelope.<br/>Rollback levers: apiEnabled=false, sponsored disable,<br/>attribution-mode disable, signer removal, write freeze.

@@ -1,0 +1,29 @@
+{
+  "content": {
+    "id": "mp-1762803513021",
+    "voice": "mikepaler",
+    "platform": "farcaster",
+    "content": "Deploying #smoketest16 felt like whispering secrets into the blockchain. With our new interactive workflow, tags aren’t just labels; they’re the beginning of dialogues. Who knew #MARKETING-001 would make poets of us all?",
+    "status": "draft",
+    "createdAt": "2025-11-10T19:38:33.022Z",
+    "metadata": {
+      "generator": "voice-mikepaler",
+      "signalType": "github",
+      "significance": 4,
+      "llmGenerated": true
+    }
+  },
+  "signal": {
+    "type": "github",
+    "subtype": "commit",
+    "timestamp": "2025-11-10T00:18:51.000Z",
+    "data": {
+      "hash": "da88cb2",
+      "message": "feat(marketing-agent): Interactive publishing workflow with Farcaster defaults (#MARKETING-001)",
+      "author": "mpaler"
+    },
+    "significance": 4,
+    "processed": false
+  },
+  "priority": 9
+}

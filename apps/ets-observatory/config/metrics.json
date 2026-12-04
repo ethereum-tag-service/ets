@@ -1,0 +1,209 @@
+{
+  "$schema_version": 2,
+  "$description": "Metric registry — PromQL queries for Prometheus API. grep_pattern retained for backward compatibility.",
+  "eval_types": {
+    "threshold": "Compare gauge value against warn/critical numbers",
+    "zero_bad": "Gauge value of 0 triggers severity per which column contains 0",
+    "equals_bad": "Specific gauge value indicates a problem",
+    "counter_context": "Cumulative counter snapshot — report value, never alarm on nonzero",
+    "wallet_balance": "Multi-series gauge with role label, eval per wallet registry",
+    "info": "Report value only, no evaluation"
+  },
+  "prometheus": {
+    "local_url": "http://localhost:9090",
+    "cloud_url": "http://localhost:9090",
+    "timeout_seconds": 5
+  },
+  "metrics": [
+    {
+      "name": "channel_api_requests_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_requests_total",
+      "grep_pattern": "^channel_api_requests_total\\{"
+    },
+    {
+      "name": "channel_api_request_duration_seconds",
+      "layer": "API",
+      "type": "histogram",
+      "eval": "info",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_request_duration_seconds_sum",
+      "grep_pattern": "^channel_api_request_duration_seconds_sum\\{"
+    },
+    {
+      "name": "channel_api_router_executions_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_router_executions_total",
+      "grep_pattern": "^channel_api_router_executions_total\\{"
+    },
+    {
+      "name": "channel_api_router_intent_reject_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_router_intent_reject_total",
+      "grep_pattern": "^channel_api_router_intent_reject_total\\{"
+    },
+    {
+      "name": "channel_api_onchain_revert_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_onchain_revert_total",
+      "grep_pattern": "^channel_api_onchain_revert_total\\{"
+    },
+    {
+      "name": "channel_api_attribution_resolved_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_attribution_resolved_total",
+      "grep_pattern": "^channel_api_attribution_resolved_total\\{"
+    },
+    {
+      "name": "channel_api_delegation_rejects_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_delegation_rejects_total",
+      "grep_pattern": "^channel_api_delegation_rejects_total\\{"
+    },
+    {
+      "name": "channel_api_provenance_floor_violations_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_provenance_floor_violations_total",
+      "grep_pattern": "^channel_api_provenance_floor_violations_total "
+    },
+    {
+      "name": "channel_api_attestation_mismatch_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_attestation_mismatch_total",
+      "grep_pattern": "^channel_api_attestation_mismatch_total "
+    },
+    {
+      "name": "channel_api_finality_transitions_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_finality_transitions_total",
+      "grep_pattern": "^channel_api_finality_transitions_total\\{"
+    },
+    {
+      "name": "channel_api_quote_expiry_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_quote_expiry_total",
+      "grep_pattern": "^channel_api_quote_expiry_total "
+    },
+    {
+      "name": "channel_api_stale_plan_rejects_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_stale_plan_rejects_total",
+      "grep_pattern": "^channel_api_stale_plan_rejects_total "
+    },
+    {
+      "name": "channel_api_submission_unknown_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_submission_unknown_total",
+      "grep_pattern": "^channel_api_submission_unknown_total "
+    },
+    {
+      "name": "channel_api_operation_watcher_lag_seconds",
+      "layer": "API",
+      "type": "gauge",
+      "eval": "threshold",
+      "warn": 300,
+      "critical": 900,
+      "promql_query": "channel_api_operation_watcher_lag_seconds",
+      "grep_pattern": "^channel_api_operation_watcher_lag_seconds "
+    },
+    {
+      "name": "channel_api_operations_stuck_total",
+      "layer": "API",
+      "type": "gauge",
+      "eval": "info",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_operations_stuck_total",
+      "grep_pattern": "^channel_api_operations_stuck_total\\{"
+    },
+    {
+      "name": "channel_api_db_errors_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_db_errors_total",
+      "grep_pattern": "^channel_api_db_errors_total "
+    },
+    {
+      "name": "channel_api_redis_errors_total",
+      "layer": "API",
+      "type": "counter",
+      "eval": "counter_context",
+      "warn": null,
+      "critical": null,
+      "promql_query": "channel_api_redis_errors_total",
+      "grep_pattern": "^channel_api_redis_errors_total "
+    },
+    {
+      "name": "channel_api_submitter_balance_wei",
+      "layer": "API",
+      "type": "gauge",
+      "eval": "threshold",
+      "warn": 30000000000000000,
+      "critical": 10000000000000000,
+      "promql_query": "channel_api_submitter_balance_wei",
+      "grep_pattern": "^channel_api_submitter_balance_wei\\{"
+    },
+    {
+      "name": "channel_api_channel_balance_wei",
+      "layer": "API",
+      "type": "gauge",
+      "eval": "threshold",
+      "warn": 100000000000000000,
+      "critical": 30000000000000000,
+      "promql_query": "channel_api_channel_balance_wei",
+      "grep_pattern": "^channel_api_channel_balance_wei\\{"
+    }
+  ]
+}

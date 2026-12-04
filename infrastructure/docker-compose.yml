@@ -1,0 +1,129 @@
+# ETS Infrastructure - Shared Platform Services
+# Includes: Database (ETS Core), Observability Stack (Prometheus/Grafana/Alertmanager)
+#
+# Usage:
+#   docker compose up -d                    # Start all services
+#   docker compose --profile observability up -d  # Start with observability profile
+
+services:
+  # =============================================================================
+  # ETS CORE DATABASE
+  # =============================================================================
+
+  ets-core-postgresql:
+    container_name: ets-core-postgres
+    image: postgres:14
+    environment:
+      POSTGRES_USER: ets_core
+      POSTGRES_PASSWORD: ${ETS_CORE_POSTGRES_PASSWORD:?Set ETS_CORE_POSTGRES_PASSWORD in infrastructure/.env}
+      POSTGRES_DB: ets_core
+    ports:
+      # Bound to loopback deliberately. Published on 0.0.0.0 this was reachable
+      # from the public internet with password "ets_core" and no host firewall.
+      # Docker's DNAT bypasses ufw, so the bind is the control, not the firewall.
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - ets-core-postgres-data:/var/lib/postgresql/data
+    networks:
+      - ets-infrastructure
+    labels:
+      ets.infrastructure: "true"
+
+  # =============================================================================
+  # OBSERVABILITY STACK (Metrics & Alerting)
+  # =============================================================================
+
+  prometheus:
+    container_name: ets-infra-prometheus
+    image: prom/prometheus:v2.48.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ../apps/ets-observatory/prometheus:/etc/prometheus
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=7d'
+      - '--web.enable-lifecycle'
+    networks:
+      - ets-infrastructure
+    restart: unless-stopped
+    labels:
+      - "ets.infrastructure=true"
+      - "ets.component=prometheus"
+
+  grafana:
+    container_name: ets-infra-grafana
+    image: grafana/grafana:10.2.0
+    ports:
+      - "3030:3000"
+    volumes:
+      - ../apps/ets-observatory/grafana/provisioning:/etc/grafana/provisioning
+      - grafana-data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/grafana/provisioning/dashboards/infrastructure/overview.json
+    depends_on:
+      - prometheus
+    networks:
+      - ets-infrastructure
+    restart: unless-stopped
+    labels:
+      - "ets.infrastructure=true"
+      - "ets.component=grafana"
+
+  alertmanager:
+    container_name: ets-infra-alertmanager
+    image: prom/alertmanager:v0.26.0
+    ports:
+      - "9093:9093"
+    volumes:
+      - ../apps/ets-observatory/notifier/alertmanager:/etc/alertmanager
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+    networks:
+      - ets-infrastructure
+    restart: unless-stopped
+    depends_on:
+      alertmanager-discord:
+        condition: service_healthy
+    labels:
+      - "ets.infrastructure=true"
+      - "ets.component=alertmanager"
+
+  alertmanager-discord:
+    container_name: ets-infra-alertmanager-discord
+    image: benjojo/alertmanager-discord:latest
+    environment:
+      - DISCORD_WEBHOOK=${DISCORD_WEBHOOK_URL:?Set DISCORD_WEBHOOK_URL in infrastructure/.env}
+    networks:
+      - ets-infrastructure
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9094/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "ets.infrastructure=true"
+      - "ets.component=alertmanager-discord"
+
+volumes:
+  prometheus-data:
+    driver: local
+    name: ets-infra-prometheus-data
+  grafana-data:
+    driver: local
+    name: ets-infra-grafana-data
+  ets-core-postgres-data:
+    driver: local
+    name: ets-core-postgres-data
+
+networks:
+  ets-infrastructure:
+    driver: bridge
+    name: ets-infrastructure

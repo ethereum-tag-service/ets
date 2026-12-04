@@ -1,0 +1,112 @@
+name: Channel API Base Sepolia E2E
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "E2E profile: launch is release-blocking; extended exercises the optional matrix"
+        required: false
+        type: choice
+        options:
+          - launch
+          - extended
+        default: launch
+      finality_timeout_ms:
+        description: "Operation finality timeout in milliseconds"
+        required: false
+        type: string
+        default: "480000"
+
+concurrency:
+  group: channel-api-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  base-sepolia:
+    name: Base Sepolia E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CHANNEL_API_E2E_FINALITY_TIMEOUT_MS: ${{ inputs.finality_timeout_ms || '480000' }}
+      CHANNEL_API_E2E_REPORT_DIR: ../../channel-api-e2e-artifacts
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace dependencies
+        run: |
+          pnpm --filter @ethereum-tag-service/channel-api-types build
+          pnpm --filter @ethereum-tag-service/contracts compile
+          pnpm --filter @ethereum-tag-service/contracts build
+
+      - name: Mask E2E secrets
+        shell: bash
+        env:
+          E2E_BASE_URL: ${{ secrets.CHANNEL_API_E2E_BASE_URL }}
+          E2E_RPC_URL: ${{ secrets.CHANNEL_API_E2E_RPC_URL }}
+          E2E_TAGGER_KEY: ${{ secrets.CHANNEL_API_E2E_TAGGER_KEY }}
+          E2E_AUTHORIZED_SIGNER_KEY: ${{ inputs.profile == 'extended' && secrets.CHANNEL_API_E2E_AUTHORIZED_SIGNER_KEY || '' }}
+          E2E_ROUTER_PAYER_KEY: ${{ inputs.profile == 'extended' && secrets.CHANNEL_API_E2E_ROUTER_PAYER_KEY || '' }}
+          E2E_ROUTER_SUBMITTER_KEY: ${{ inputs.profile == 'extended' && secrets.CHANNEL_API_E2E_ROUTER_SUBMITTER_KEY || '' }}
+        run: |
+          for value in \
+            "$E2E_BASE_URL" \
+            "$E2E_RPC_URL" \
+            "$E2E_TAGGER_KEY" \
+            "$E2E_AUTHORIZED_SIGNER_KEY" \
+            "$E2E_ROUTER_PAYER_KEY" \
+            "$E2E_ROUTER_SUBMITTER_KEY"; do
+            if [[ -n "$value" ]]; then
+              echo "::add-mask::$value"
+            fi
+          done
+
+      - name: Show config contract
+        run: pnpm --dir apps/channel-api exec node --import tsx ../../scripts/e2e/channel-api-e2e.ts --check-config
+
+      - name: Validate live AgentCash discovery
+        run: pnpm --dir apps/channel-api run discovery:check
+        env:
+          CHANNEL_API_DISCOVERY_CHECK_URL: ${{ secrets.CHANNEL_API_E2E_BASE_URL }}
+          # Without this the check falls back to the hardcoded "ETSChannel" and
+          # can validate a different channel than the E2E run below.
+          CHANNEL_API_E2E_CHANNEL_REF: ${{ secrets.CHANNEL_API_E2E_CHANNEL_REF }}
+
+      - name: Run Channel API Base Sepolia E2E
+        run: pnpm --dir apps/channel-api exec node --import tsx ../../scripts/e2e/channel-api-e2e.ts ${{ inputs.profile == 'extended' && '--extended' || '' }}
+        env:
+          CHANNEL_API_E2E_BASE_URL: ${{ secrets.CHANNEL_API_E2E_BASE_URL }}
+          CHANNEL_API_E2E_CHANNEL_REF: ${{ secrets.CHANNEL_API_E2E_CHANNEL_REF }}
+          CHANNEL_API_E2E_RPC_URL: ${{ secrets.CHANNEL_API_E2E_RPC_URL }}
+          CHANNEL_API_E2E_TAGGER_KEY: ${{ secrets.CHANNEL_API_E2E_TAGGER_KEY }}
+          CHANNEL_API_E2E_AUTHORIZED_SIGNER_KEY: ${{ inputs.profile == 'extended' && secrets.CHANNEL_API_E2E_AUTHORIZED_SIGNER_KEY || '' }}
+          CHANNEL_API_E2E_ROUTER_PAYER_KEY: ${{ inputs.profile == 'extended' && secrets.CHANNEL_API_E2E_ROUTER_PAYER_KEY || '' }}
+          CHANNEL_API_E2E_ROUTER_SUBMITTER_KEY: ${{ inputs.profile == 'extended' && secrets.CHANNEL_API_E2E_ROUTER_SUBMITTER_KEY || '' }}
+
+      - name: Upload sanitized E2E report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: channel-api-e2e-report-${{ github.run_id }}
+          path: channel-api-e2e-artifacts
+          if-no-files-found: warn
+          retention-days: 14

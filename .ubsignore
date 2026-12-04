@@ -1,0 +1,24 @@
+# AssemblyScript (subgraph mappings) — not JS/TS; == is value equality in AS
+apps/data-api/src
+apps/data-api/tests
+# UBS false positive: generated export of public contract addresses (no secrets)
+packages/contracts/src/deployments.ts
+# UBS false positive: deployment scripts log public contract addresses and operational status
+packages/contracts/scripts/deployment/configure-ets.ts
+packages/contracts/scripts/deployment/deploy.ts
+packages/contracts/scripts/deployment/generate-upgrade-params.ts
+packages/contracts/scripts/deployment/emit-release-addresses.ts
+packages/contracts/scripts/deployment/upgrade-manifests
+packages/contracts/scripts/deployment/rotate-keys.ts
+packages/contracts/scripts/deployment/distribute-funds.ts
+# UBS false positive: CLI logs public block explorer URLs for token addresses
+packages/ets-cli/src/commands/tags.ts
+# UBS false positive: test files use wallet addresses (public, not secrets)
+packages/contracts/test
+# Test script: process.env and type assertions are intentional
+scripts/test-devbuy-extension.ts
+# UBS false positive: presence check on the "0x" empty-delegation-signature
+# wire sentinel, not a timing-sensitive secret comparison; actual verification
+# happens via EIP-712 recovery. The comparison is isolated in this helper so
+# the rest of the tag service stays scanned.
+apps/channel-api/src/services/delegationSentinel.ts

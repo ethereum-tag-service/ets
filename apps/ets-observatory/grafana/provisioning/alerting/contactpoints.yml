@@ -1,0 +1,32 @@
+# Grafana Alerting - Contact Points
+# Discord webhook for ETS alert notifications
+#
+# IMPORTANT: DISCORD_WEBHOOK_URL must be set as a Grafana environment variable.
+# Grafana Alerting provisioning supports env var interpolation in contact point settings
+# via ${ENV_VAR} syntax. If the variable is unset, Grafana will use the literal string
+# "${DISCORD_WEBHOOK_URL}" and alerts will silently fail to deliver.
+#
+# For fly-metrics.net: Set via Fly secrets (flyctl secrets set DISCORD_WEBHOOK_URL=https://...)
+# For local dev: Set in infrastructure/docker-compose.yml under grafana.environment
+
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: ets-discord
+    receivers:
+      - uid: ets-discord-webhook
+        type: discord
+        settings:
+          url: ${DISCORD_WEBHOOK_URL}
+          title: |
+            {{ if eq .Status "firing" }}🔴 FIRING{{ else }}🟢 RESOLVED{{ end }} — {{ .GroupLabels.alertname }}
+          message: |
+            **Severity**: {{ .CommonLabels.severity }}
+            **Service**: {{ .CommonLabels.service }}
+            {{ range .Alerts }}
+            {{ .Annotations.summary }}
+            {{ .Annotations.description }}
+            {{ end }}
+          use_discord_username: true
+          avatar_url: ""

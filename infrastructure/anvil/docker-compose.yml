@@ -1,0 +1,30 @@
+services:
+  anvil:
+    container_name: ets-anvil
+    image: ghcr.io/foundry-rs/foundry:latest
+    platform: linux/amd64
+    entrypoint: ["anvil"]
+    command:
+      - --fork-url=${ANVIL_FORK_URL}
+      - --chain-id=${ANVIL_CHAIN_ID}
+      - --port=8545
+      - --host=0.0.0.0
+      - --accounts=10
+      - --balance=10000
+      - --block-time=2
+      - --no-rate-limit
+      - --disable-code-size-limit
+      - --fork-block-number=${ANVIL_FORK_BLOCK_NUMBER:-0}
+    ports:
+      - "8545:8545"
+    restart: unless-stopped
+    stop_grace_period: 30s
+    labels:
+      - "ets.infrastructure=true"
+      - "ets.component=anvil"
+    healthcheck:
+      test: ["CMD", "cast", "bn", "--rpc-url", "http://localhost:8545"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s

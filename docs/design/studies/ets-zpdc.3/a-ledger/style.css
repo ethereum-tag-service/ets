@@ -1,0 +1,115 @@
+/* Direction A "Ledger": serif, browser link colours, full-grid tables. */
+:root {
+  --rule: color-mix(in srgb, CanvasText 45%, Canvas);
+  --shade: color-mix(in srgb, CanvasText 6%, Canvas);
+}
+body {
+  font: 1rem / 1.45 Palatino, "Palatino Linotype", Georgia, serif;
+  margin: 1rem 1.25rem 3rem;
+}
+code,
+pre {
+  font: 0.875em / 1.45 ui-monospace, Menlo, Consolas, monospace;
+}
+input,
+button {
+  font: inherit;
+}
+h1,
+p,
+dd,
+pre {
+  overflow-wrap: anywhere;
+}
+pre {
+  white-space: pre-wrap;
+}
+search {
+  display: block;
+  margin-top: 0.5rem;
+}
+h1 {
+  font-size: 1.6rem;
+  margin: 1.5rem 0 0.75rem;
+}
+h2 {
+  font-size: 1.2rem;
+  margin: 2rem 0 0.5rem;
+}
+header {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.75rem;
+}
+footer {
+  border-top: 1px solid var(--rule);
+  margin-top: 3rem;
+  font-size: 0.9rem;
+}
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 1.5rem;
+}
+dt {
+  grid-column: 1;
+  font-weight: bold;
+}
+dd {
+  grid-column: 2;
+  margin: 0;
+}
+a[aria-current] {
+  font-weight: bold;
+}
+table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+caption {
+  font-weight: bold;
+  text-align: start;
+  padding-bottom: 0.4rem;
+}
+th,
+td {
+  border: 1px solid var(--rule);
+  padding: 0.4rem 0.6rem;
+  text-align: start;
+  vertical-align: top;
+}
+thead th {
+  background: var(--shade);
+}
+tbody th {
+  font-weight: normal;
+}
+:is(th, td) data {
+  white-space: nowrap;
+}
+table.operations,
+table.observations {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+}
+@media (max-width: 40em) {
+  body {
+    margin: 0.75rem 0.75rem 2rem;
+  }
+  dl {
+    display: block;
+  }
+  dd {
+    margin-bottom: 0.4rem;
+  }
+  tr {
+    border: 1px solid var(--rule);
+    padding: 0.4rem 0.6rem;
+  }
+  th,
+  td {
+    border: 0;
+    padding: 0.1rem 0;
+  }
+}

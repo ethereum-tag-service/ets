@@ -1,0 +1,30 @@
+name: Feature request
+description: Something ETS does not do yet.
+title: "[Feature]: "
+labels: ["feature"]
+body:
+  - type: dropdown
+    id: product
+    attributes:
+      label: Product
+      options:
+        - ets.xyz
+        - Tagscan
+        - Protocol / contracts
+        - CLI
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What you want to do
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: Optional.

@@ -1,0 +1,25 @@
+# Grafana Dashboard Provisioning
+# Auto-loads dashboards from the provisioned directories
+
+apiVersion: 1
+
+providers:
+  - name: 'Infrastructure Dashboards'
+    orgId: 1
+    folder: 'Infrastructure'
+    folderUid: 'infrastructure'
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/infrastructure
+
+  - name: 'Channel API Dashboards'
+    orgId: 1
+    folder: 'Channel API'
+    folderUid: 'channel-api'
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/channel-api

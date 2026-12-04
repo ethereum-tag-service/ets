@@ -1,0 +1,56 @@
+{
+  "ETSAccessControls": {
+    "platformAddress": "0xd0883EC0d40106dbf99bB457A2a97e81444df026"
+  },
+  "ETSCore": {
+    "taggingFee": "100000000000000",
+    "targetDataFee": "100000000000000"
+  },
+  "ETSToken": {
+    "tagMinStringLength": 2,
+    "tagMaxStringLength": 32,
+    "clankerEnabled": true,
+    "clankerChain": "base",
+    "clankerUseMockFactory": false,
+    "clankerFactory": "0xE85A59c628F7d27878ACeB4bf3b35733630083a9",
+    "clankerHook": "0x34a45c6B61876d739400Bd71228CbcbD4F53E8cC",
+    "clankerPairedToken": "0x4200000000000000000000000000000000000006",
+    "clankerLocker": "0x63D2DfEA64b3433F4071A98665bcD7Ca14d93496",
+    "clankerMevModule": "0xE143f9872A33c955F23cF442BB4B1EFB3A7402A2",
+    "clankerDevBuyExtension": "0x1331f0788F9c08C8F38D52c7a1152250A9dE00be",
+    "clankerCreatorRewardBps": 8000
+  },
+  "ETSTarget": {
+    "targetMaxStringLength": 512
+  },
+  "ETSChannelFactory": {
+    "platformAddress": "0xd0883EC0d40106dbf99bB457A2a97e81444df026",
+    "channelName": "ETS Channel",
+    "channelSymbol": "ETSC"
+  },
+  "ChannelApiPolicyPlugin": {},
+  "ChannelApiSettlementRouter": {
+    "owner": "0xd0883EC0d40106dbf99bB457A2a97e81444df026",
+    "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "weth": "0x4200000000000000000000000000000000000006",
+    "swapRouter": "0x2626664c2603336E57B271c5C0b26F421741e481",
+    "swapPathHash": "0xe03836756e7c8e1d38aed3ec45a415d2a04775b6f7e54831bd7de62db5780900"
+  },
+  "ChannelApiPolicySetup": {
+    "referenceChannelName": "ETSChannel",
+    "apiEnabled": true,
+    "enableSponsoredFundingMode": true,
+    "enableRouterFundingMode": true,
+    "enableAssertedAttribution": false,
+    "enableDelegatedAttribution": true,
+    "enableSelfAttribution": true,
+    "authorizedSigners": [
+      {
+        "address": "0xd0883EC0d40106dbf99bB457A2a97e81444df026",
+        "validUntil": 4102444800
+      }
+    ],
+    "routerSubmitterAddress": "0x0000000000000000000000000000000000000000",
+    "routerSubmitterValidUntil": 4102444800
+  }
+}

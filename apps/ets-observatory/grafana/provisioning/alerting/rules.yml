@@ -1,0 +1,428 @@
+# Grafana Alerting - Alert Rule Groups
+# Converted from Prometheus alert rules (prometheus/rules/*.yml) for use with
+# fly-metrics.net (Grafana Alerting).
+# Original Prometheus rules kept in prometheus/rules/ for local dev with docker-compose.
+#
+# datasourceUid "grafanacloud-prom" references the Fly.io native Prometheus datasource.
+# To find the correct UID on fly-metrics.net: Settings > Data Sources > Prometheus > UID.
+
+apiVersion: 1
+
+groups:
+  # ── Channel API ───────────────────────────────────────────────────────
+
+  - orgId: 1
+    name: channel-api-availability
+    folder: Channel API
+    interval: 60s
+    rules:
+      - uid: ca-down
+        title: ChannelApiDown
+        condition: A
+        for: 2m
+        annotations:
+          summary: "Channel API is down"
+          description: "The Channel API scrape target has been unreachable for more than 2 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/infra-outage.md"
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: up{job="channel-api"} == 0
+              refId: A
+
+      - uid: ca-watcher-lag-high
+        title: ChannelApiWatcherLagHigh
+        condition: A
+        for: 5m
+        annotations:
+          summary: "Channel API watcher lag is high"
+          description: "The router-operation watcher has lagged by more than 60 seconds for 5 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/watcher-lag.md"
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: channel_api_operation_watcher_lag_seconds > 60
+              refId: A
+
+      - uid: ca-postgres-errors
+        title: ChannelApiPostgresErrors
+        condition: A
+        for: 5m
+        annotations:
+          summary: "Channel API Postgres errors are rising"
+          description: "The Channel API has recorded one or more database errors in the last 5 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/infra-outage.md"
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: increase(channel_api_db_errors_total[5m]) > 0
+              refId: A
+
+      - uid: ca-redis-errors
+        title: ChannelApiRedisErrors
+        condition: A
+        for: 5m
+        annotations:
+          summary: "Channel API Redis errors are rising"
+          description: "The Channel API has recorded one or more Redis errors in the last 5 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/infra-outage.md"
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: increase(channel_api_redis_errors_total[5m]) > 0
+              refId: A
+
+      - uid: ca-router-paused-rejects
+        title: ChannelApiRouterPausedRejects
+        condition: A
+        for: 5m
+        annotations:
+          summary: "Channel API is rejecting requests because the router is paused"
+          description: "Router-funded plans are being rejected with reason=router_paused. This is the traffic-visible proxy until a dedicated router state gauge lands."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/router-paused.md"
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: increase(channel_api_router_intent_reject_total{reason="router_paused"}[5m]) > 0
+              refId: A
+
+  - orgId: 1
+    name: channel-api-recovery
+    folder: Channel API
+    interval: 60s
+    rules:
+      - uid: ca-submission-unknown-spike
+        title: ChannelApiSubmissionUnknownSpike
+        condition: A
+        for: 5m
+        annotations:
+          summary: "Channel API submission_unknown outcomes are growing"
+          description: "At least one Channel API submission entered submission_unknown in the last 5 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/submission-unknown-spike.md"
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: increase(channel_api_submission_unknown_total[5m]) > 0
+              refId: A
+
+      - uid: ca-stuck-operations
+        title: ChannelApiStuckOperations
+        condition: A
+        for: 10m
+        annotations:
+          summary: "Channel API has a stuck-operation backlog"
+          description: "More than 100 Channel API operations are stuck across planned, external_submitted, submitted, or submission_unknown states."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/stuck-operations.md"
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              expr: sum(channel_api_operations_stuck_total{status=~"planned|external_submitted|submitted|submission_unknown"}) > 100
+              refId: A
+
+      - uid: ca-attestation-mismatch
+        title: ChannelApiAttestationMismatch
+        condition: A
+        for: 5m
+        annotations:
+          summary: "Channel API attestation mismatch detected"
+          description: "One or more router attestation mismatches were recorded in the last 15 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/attestation-mismatch.md"
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 900
+              to: 0
+            model:
+              expr: increase(channel_api_attestation_mismatch_total[15m]) > 0
+              refId: A
+
+      - uid: ca-reorg-detected
+        title: ChannelApiReorgDetected
+        condition: A
+        for: 1m
+        annotations:
+          summary: "Channel API reorg detected"
+          description: "At least one Channel API operation transitioned into reorged state in the last 5 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/reorg-detected.md"
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: increase(channel_api_finality_transitions_total{to="reorged"}[5m]) > 0
+              refId: A
+
+      - uid: ca-confirmation-time-high
+        title: ChannelApiConfirmationTimeHigh
+        condition: A
+        for: 10m
+        annotations:
+          summary: "Channel API confirmation-time proxy is elevated"
+          description: "The p95 /tag submit-stage latency has exceeded 120 seconds for 10 minutes. This is the current proxy until direct confirm/finalize histograms land."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/confirmation-time-spike.md"
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 900
+              to: 0
+            model:
+              expr: histogram_quantile(0.95, sum(rate(channel_api_request_duration_seconds_bucket{route="tag",stage="submit"}[15m])) by (le)) > 120
+              refId: A
+
+      - uid: ca-preemption-spike
+        title: ChannelApiPreemptionSpike
+        condition: A
+        for: 10m
+        annotations:
+          summary: "Channel API externally_completed responses are spiking"
+          description: "A sustained spike of externally_completed responses suggests broadcaster preemption or envelope leakage. This is the current aggregate proxy until a dedicated externally_completed counter lands."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/preemption-spike.md"
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 900
+              to: 0
+            model:
+              expr: increase(channel_api_requests_total{status="externally_completed"}[15m]) > 5
+              refId: A
+
+  - orgId: 1
+    name: channel-api-economics
+    folder: Channel API
+    interval: 60s
+    rules:
+      - uid: ca-channel-balance-low-warn
+        title: ChannelApiChannelBalanceLowWarning
+        condition: A
+        for: 10m
+        annotations:
+          summary: "Channel API channel-balance tier is low"
+          description: "A channel tier balance gauge has fallen below 0.1 ETH. This is the current bounded-gauge proxy for the 10x p95 request-fee threshold."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/low-channel-balance.md"
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              expr: channel_api_channel_balance_wei < 100000000000000000
+              refId: A
+
+      - uid: ca-channel-balance-low-critical
+        title: ChannelApiChannelBalanceLowCritical
+        condition: A
+        for: 10m
+        annotations:
+          summary: "Channel API channel-balance tier is critically low"
+          description: "A channel tier balance gauge has fallen below 0.03 ETH. Treat as page-worthy depletion until a rolling fee-burn metric lands."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/low-channel-balance.md"
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              expr: channel_api_channel_balance_wei < 30000000000000000
+              refId: A
+
+      - uid: ca-submitter-balance-low-warn
+        title: ChannelApiSubmitterBalanceLowWarning
+        condition: A
+        for: 10m
+        annotations:
+          summary: "Channel API submitter balance is low"
+          description: "A submitter balance gauge has fallen below 0.03 ETH. This is the current bounded-gauge proxy for the 10x p95 tx-gas threshold."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/low-submitter-balance.md"
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              expr: channel_api_submitter_balance_wei < 30000000000000000
+              refId: A
+
+      - uid: ca-submitter-balance-low-critical
+        title: ChannelApiSubmitterBalanceLowCritical
+        condition: A
+        for: 10m
+        annotations:
+          summary: "Channel API submitter balance is critically low"
+          description: "A submitter balance gauge has fallen below 0.01 ETH."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/low-submitter-balance.md"
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              expr: channel_api_submitter_balance_wei < 10000000000000000
+              refId: A
+
+      - uid: ca-stale-plan-reject-spike
+        title: ChannelApiStalePlanRejectSpike
+        condition: A
+        for: 10m
+        annotations:
+          summary: "Channel API stale-plan rejects are spiking"
+          description: "More than five stale-plan rejects were recorded in the last 15 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/stale-plan-spike.md"
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 900
+              to: 0
+            model:
+              expr: increase(channel_api_stale_plan_rejects_total[15m]) > 5
+              refId: A
+
+  - orgId: 1
+    name: channel-api-integrity
+    folder: Channel API
+    interval: 60s
+    rules:
+      - uid: ca-provenance-floor-violation
+        title: ChannelApiProvenanceFloorViolation
+        condition: A
+        for: 1m
+        annotations:
+          summary: "Channel API provenance-floor violation detected"
+          description: "The provenance-floor violation counter increased in the last 5 minutes. Treat every occurrence as ticket-worthy."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/provenance-floor-violation.md"
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: increase(channel_api_provenance_floor_violations_total[5m]) > 0
+              refId: A
+
+      - uid: ca-delegation-epoch-mismatch-spike
+        title: ChannelApiDelegationEpochMismatchSpike
+        condition: A
+        for: 10m
+        annotations:
+          summary: "Channel API delegation epoch mismatches are spiking"
+          description: "More than five delegation rejects with reason=epoch_mismatch were recorded in the last 15 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/delegation-epoch-spike.md"
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        data:
+          - refId: A
+            datasourceUid: grafanacloud-prom
+            relativeTimeRange:
+              from: 900
+              to: 0
+            model:
+              expr: increase(channel_api_delegation_rejects_total{reason="epoch_mismatch"}[15m]) > 5
+              refId: A

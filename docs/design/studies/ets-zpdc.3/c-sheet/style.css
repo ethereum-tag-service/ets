@@ -1,0 +1,160 @@
+/* Direction C "Sheet": the ets.xyz grey ground, white data sheets. */
+:root {
+  --ink: light-dark(#0a0a0a, #f2f4f8);
+  --muted: light-dark(#4a4d52, #b4b8c0);
+  --ground: light-dark(#f2f4f8, #0b0c0e);
+  --sheet: light-dark(#ffffff, #16181c);
+  --shade: light-dark(#e4e7ec, #22252b);
+  --rule: light-dark(#c4c8d0, #3a3e46);
+  --link: light-dark(#0b4ab8, #8ab4f8);
+  --visited: light-dark(#5b2a91, #c8a6f5);
+}
+body {
+  font: 1rem / 1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 3rem;
+}
+code,
+pre {
+  font: 0.875em / 1.5 ui-monospace, Menlo, Consolas, monospace;
+}
+input,
+button {
+  font: inherit;
+}
+h1,
+p,
+dd,
+pre {
+  overflow-wrap: anywhere;
+}
+pre {
+  white-space: pre-wrap;
+}
+search {
+  display: block;
+  margin-top: 0.5rem;
+}
+a {
+  color: var(--link);
+  text-underline-offset: 0.15em;
+}
+a:visited {
+  color: var(--visited);
+}
+h1,
+h2 {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+h1 {
+  font-size: 2rem;
+  margin: 2.5rem 0 0.75rem;
+}
+h2 {
+  font-size: 1.25rem;
+  margin: 2.5rem 0 0.5rem;
+}
+main > p,
+details {
+  max-width: 72ch;
+}
+header {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 1rem;
+}
+a[aria-current] {
+  color: var(--ink);
+  font-weight: bold;
+  text-decoration: none;
+}
+footer {
+  border-top: 1px solid var(--rule);
+  margin-top: 4rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1.5rem;
+}
+dt {
+  grid-column: 1;
+  color: var(--muted);
+}
+dd {
+  grid-column: 2;
+  margin: 0;
+}
+main > dl,
+section > dl {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  padding: 1rem 1.25rem;
+}
+table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+  background: var(--sheet);
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  background: var(--ground);
+  font-weight: bold;
+  text-align: start;
+  padding-bottom: 0.5rem;
+}
+th,
+td {
+  border: 1px solid var(--rule);
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  vertical-align: top;
+}
+thead th {
+  background: var(--shade);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+tbody th {
+  font-weight: normal;
+}
+:is(th, td) data {
+  white-space: nowrap;
+}
+table.operations,
+table.observations {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+}
+@media (max-width: 40em) {
+  body {
+    padding: 0.75rem 1rem 2rem;
+  }
+  dl {
+    display: block;
+  }
+  dd {
+    margin-bottom: 0.4rem;
+  }
+  table {
+    background: none;
+  }
+  tr {
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    padding: 0.5rem 0.75rem;
+  }
+  th,
+  td {
+    border: 0;
+    padding: 0.1rem 0;
+  }
+}

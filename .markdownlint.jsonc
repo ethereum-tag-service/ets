@@ -1,0 +1,75 @@
+{
+  // Markdownlint configuration for ETS monorepo
+  // See: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
+
+  // Allow heading increment skips (h2 → h4)
+  "MD001": false,
+
+  // Allow setext-style headings (===)
+  "MD003": false,
+
+  // Allow either asterisks or dashes for lists
+  "MD004": false,
+
+  // Disable trailing space check - editors handle this
+  "MD009": false,
+
+  // Allow flexible list indentation (2 or 4 spaces)
+  "MD007": false,
+
+  // Disable line length - code blocks and tables often exceed 80 chars
+  "MD013": false,
+
+  // Disable blank lines around headings - too noisy for existing docs
+  "MD022": false,
+
+  // Allow duplicate headings in different sections
+  "MD024": {
+    "siblings_only": true
+  },
+
+  // Allow multiple h1 headings (for compound docs)
+  "MD025": false,
+
+  // Allow ordered lists with explicit numbers (1. 2. 3.)
+  "MD029": false,
+
+  // Allow trailing punctuation in headings (for "What's New?" etc.)
+  "MD026": false,
+
+  // Disable blank lines around fences - too noisy
+  "MD031": false,
+
+  // Disable blank lines around lists - too noisy
+  "MD032": false,
+
+  // Allow variable list marker spacing
+  "MD030": false,
+
+  // Allow emphasis as headings
+  "MD036": false,
+
+  // Allow inline HTML (needed for some markdown features)
+  "MD033": false,
+
+  // Allow bare URLs (common in docs)
+  "MD034": false,
+
+  // Disable fenced code language requirement - many examples don't need it
+  "MD040": false,
+
+  // Disable first line heading requirement - not all docs need it
+  "MD041": false,
+
+  // Allow any code block style
+  "MD046": false,
+
+  // Allow tables without surrounding blank lines
+  "MD058": false,
+
+  // Disable trailing newline requirement - editors handle this
+  "MD047": false,
+
+  // Disable table column style - too strict
+  "MD060": false
+}

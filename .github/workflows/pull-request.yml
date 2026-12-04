@@ -1,0 +1,46 @@
+# Primary orchestrator workflow for pull request validation and testing
+#
+# Key responsibilities:
+# 1. Validates branch rules:
+#    - Pull requests must target main (the sole integration branch)
+# 2. Triggers verify.yml for code quality checks
+# 3. (Optional) Analyzes size impact for package changes targeting main
+name: Pull Request
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate-branch-rules:
+    name: Validate Branch Rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check target branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [[ "$BASE_REF" != "main" ]]; then
+            echo "Error: All pull requests must target the 'main' branch"
+            echo "Current target branch: $BASE_REF"
+            echo "Please update your PR to target the main branch"
+            exit 1
+          fi
+          echo "Branch rules valid: $HEAD_REF → $BASE_REF"
+
+  verify:
+    name: Verify
+    needs: validate-branch-rules
+    # paths-filter lists the PR's changed files through the API.
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/verify.yml
+    secrets: inherit

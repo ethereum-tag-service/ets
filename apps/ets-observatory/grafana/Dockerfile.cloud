@@ -1,0 +1,16 @@
+FROM grafana/grafana:11.5.2
+
+# Copy cloud datasource (Fly Prometheus) instead of local docker one
+COPY provisioning/datasources/datasources.cloud.yml /etc/grafana/provisioning/datasources/datasources.yml
+
+# Dashboard provisioning config + dashboard JSON files
+COPY provisioning/dashboards/dashboards.yml /etc/grafana/provisioning/dashboards/dashboards.yml
+COPY provisioning/dashboards/infrastructure/ /etc/grafana/provisioning/dashboards/infrastructure/
+
+# Machine-health dashboard (top-level export)
+COPY dashboards/machine-health.json /etc/grafana/provisioning/dashboards/infrastructure/machine-health.json
+
+# Alerting provisioning — rules only for now.
+# Contact points + policies require DISCORD_WEBHOOK_URL; without it Grafana refuses to start.
+# To enable: set DISCORD_WEBHOOK_URL secret, then add contactpoints.yml and policies.yml here.
+COPY provisioning/alerting/rules.yml /etc/grafana/provisioning/alerting/rules.yml

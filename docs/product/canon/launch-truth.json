@@ -1,0 +1,456 @@
+{
+  "schema_version": 1,
+  "document_type": "ets-launch-truth",
+  "last_verified": "2026-12-03",
+  "owner": "ETS Team",
+  "purpose": "Machine-readable current-state facts and public claim boundaries for the ETS Base Sepolia MVP/POC launch.",
+  "principles_sources": [
+    {
+      "kind": "file",
+      "path": "docs/architecture/ETS-PROTOCOL-CONSTITUTION.md",
+      "note": "Stable protocol principles and worldview"
+    },
+    {
+      "kind": "file",
+      "path": "SPECS.md",
+      "note": "Public interface specification index"
+    }
+  ],
+  "maintenance": {
+    "post_merge_review": "After any merged PR, review this file when changed files match update_triggers or when merged work changes current release truth, claim boundaries, launch surfaces, or operator reality.",
+    "update_triggers": [
+      "docs/architecture/ETS-PROTOCOL-CONSTITUTION.md",
+      "docs/architecture/AUTONOMOUS-TARGET-DATA-SPEC.md",
+      "SPECS.md",
+      "packages/contracts/SPEC.md",
+      "packages/config/SPEC.md",
+      "apps/data-api/SPEC.md",
+      "apps/channel-api/SPEC.md",
+      "apps/explorer/SPEC.md",
+      "packages/contracts/contracts/**",
+      "packages/contracts/src/deployments.ts",
+      "packages/config/src/subgraph.ts",
+      "apps/data-api/src/version.ts",
+      "packages/ets-cli/**",
+      "apps/explorer/**",
+      "apps/site/**",
+      ".beads/issues.jsonl"
+    ],
+    "update_fields_when_relevant": [
+      "last_verified",
+      "release",
+      "target_audiences",
+      "protocol_model.tag_coin_minting",
+      "protocol_model.target_data",
+      "protocol_model.dependency_boundary",
+      "protocol_model.operator_surface",
+      "launch_surfaces"
+    ]
+  },
+  "release": {
+    "name": "March 2026 public testnet MVP / POC",
+    "status": "in_progress",
+    "network": {
+      "environment": "baseSepolia",
+      "chain_id": 84532,
+      "stage": "testnet"
+    },
+    "claim_mode": "present_truth_only",
+    "claim_boundaries": [
+      "Do not present future vision as live product reality.",
+      "Do not imply mainnet availability.",
+      "Do not present Tagcaster or Farcaster ingestion as part of the POC critical path; both are post-POC follow-ups.",
+      "The Channel Manager (channel operator surface) is in launch scope but not yet live; do not imply a channel-admin dashboard exists until it ships.",
+      "Do not imply mainnet x402 availability, x402scan registration, or production agent-paid distribution as part of the Base Sepolia launch.",
+      "Do not imply paymaster, relay, or gasless execution for router-mediated agent flows at launch.",
+      "Agents are a launch audience on Base Sepolia. A direct agent-authored, signed SELF tagging request with target data and no ETS HTTP write service is the release-critical proof. The contracts, clients, and subgraph that support it are deployed to Base Sepolia (ets-ount.15, 2026-11-25; see docs/deployment/BASE-SEPOLIA-DEPLOYMENT.md). The launch proof ran on 2026-11-25 (ets-ount.16): an agent wallet with no ETS role signed a SELF request with target data and submitted it directly to ETSChannel while the ETS Core Processor and Tagcaster were stopped and no Channel API was deployed; the observation indexed as VALID/SELF and renders with provenance in Tagscan (evidence, including screenshots: docs/deployment/evidence/ets-ount-16/README.md). This closes the autonomous POC milestone without a Farcaster or Tagcaster dependency. Claim it as proven on Base Sepolia only. Direct wallet calls with an empty request signature resolve to IMPLICIT_SELF, while direct signed SELF calls use sponsored funding. Channel API discovery is an optional convenience for the proof, never a requirement.",
+      "Do not claim that ETS fetches, verifies, or stores target metadata after tagging, or that any ETS-operated processor or key is involved. Target data is supplied by its producer in the tagging transaction and is an attributed observation, never canonical truth about the target.",
+      "Do not imply live mainnet commerce, production agent-paid distribution, or gasless execution from the Base Sepolia A2A proof."
+    ],
+    "target_audiences": [
+      {
+        "id": "channel-operators",
+        "status": "first_class",
+        "description": "Owners and operators of ETS channels who configure policy, fund writes, and expose tagging surfaces.",
+        "sources": [
+          {
+            "kind": "file",
+            "path": "docs/architecture/ETS-PROTOCOL-CONSTITUTION.md"
+          }
+        ]
+      },
+      {
+        "id": "app-integrators",
+        "status": "first_class",
+        "description": "Builders integrating ETS tagging and read surfaces into applications, workflows, and products.",
+        "sources": [
+          {
+            "kind": "file",
+            "path": "SPECS.md"
+          }
+        ]
+      },
+      {
+        "id": "agent-builders-and-autonomous-agents",
+        "status": "first_class",
+        "description": "Builders and autonomous agents that need discoverable, policy-aware, machine-readable tagging surfaces on Base Sepolia.",
+        "claim_boundary": "Do not imply mainnet x402 distribution, x402scan registration, or gasless/paymaster execution.",
+        "sources": [
+          {
+            "kind": "file",
+            "path": "apps/channel-api/SPEC.md",
+            "note": "Protocol-truth source for the Channel API surface and agent discovery contract"
+          },
+          {
+            "kind": "file",
+            "path": "docs/product/agents-landing-messaging.md",
+            "note": "Approved public copy + claim-boundary checklist for agent-facing messaging"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "kind": "bead",
+        "id": "ets-3ip4",
+        "note": "Launch epic and public release scope"
+      },
+      {
+        "kind": "file",
+        "path": "packages/contracts/src/deployments.ts",
+        "note": "Base Sepolia deployment environment"
+      }
+    ]
+  },
+  "protocol_model": {
+    "ets_core": {
+      "classification": "primitive",
+      "role": "canonical registry for tags and tagging records",
+      "channels_are_product_surfaces": true,
+      "sources": [
+        {
+          "kind": "file",
+          "path": "docs/architecture/ETS-PROTOCOL-CONSTITUTION.md"
+        },
+        {
+          "kind": "file",
+          "path": "SPECS.md"
+        }
+      ]
+    },
+    "tag_coin_minting": {
+      "mode": "user_initiated_channel_flow",
+      "status": "live_on_base_sepolia",
+      "entrypoints": [
+        {
+          "contract": "ETSChannel",
+          "function": "createAndMintTagCoin",
+          "path": "packages/contracts/contracts/channels/ETSChannel.sol"
+        },
+        {
+          "contract": "ETSChannel",
+          "function": "mintTagCoin",
+          "path": "packages/contracts/contracts/channels/ETSChannel.sol"
+        }
+      ],
+      "do_not_claim": [
+        "Do not claim automatic threshold-based TAG coin minting as the current live model.",
+        "Do not claim every tag is already a coin."
+      ],
+      "sources": [
+        {
+          "kind": "file",
+          "path": "packages/contracts/contracts/channels/ETSChannel.sol"
+        },
+        {
+          "kind": "file",
+          "path": "docs/architecture/sequences/01-tag-coin-creation.md",
+          "note": "User-initiated minting flow; automatic tag_promotion was decommissioned in v0.4.0"
+        }
+      ]
+    },
+    "target_data": {
+      "mode": "atomic_in_tagging_transaction",
+      "status": "live_on_base_sepolia",
+      "event": "TargetDataObserved",
+      "emitting_contract": "ETSTarget",
+      "limits": {
+        "max_inputs_per_transaction": 10,
+        "max_bytes_per_input": 2048,
+        "max_bytes_per_transaction": 16384
+      },
+      "processor": "none",
+      "claim_boundary": "Live on Base Sepolia since the ets-ount.15 fresh deployment (2026-11-25) and indexed by subgraph v0.1.2 and later. Each input carrying target data pays targetDataFee (0.0001 ETH); v0.1.2 records that fee per observation and per tagging-record operation and counts it in sponsor and platform fee totals (v0.1.1 recorded the tagging fee only). Observations are attributed producer assertions; conflicting observations coexist and consumers select by provenance.",
+      "sources": [
+        {
+          "kind": "file",
+          "path": "docs/architecture/AUTONOMOUS-TARGET-DATA-SPEC.md"
+        },
+        {
+          "kind": "file",
+          "path": "docs/architecture/ADR-002-AUTONOMOUS-TARGET-METADATA.md"
+        },
+        {
+          "kind": "bead",
+          "id": "ets-ount.15",
+          "note": "Fresh Base Sepolia deployment of the simplified protocol and graph"
+        }
+      ]
+    },
+    "dependency_boundary": {
+      "rule": "A direct agent-authored SELF tagging request, and the observation it carries, must work and become indexable with every ETS HTTP service offline. Nothing ETS operates offchain is a protocol dependency.",
+      "protocol_dependencies": ["ets-core"],
+      "indexing": ["subgraph"],
+      "optional_app_adapters": [
+        "channel-api",
+        "tag-coin-minter",
+        "ets-explorer",
+        "tagcaster",
+        "channel-manager",
+        "launch-shell"
+      ],
+      "note": "The subgraph derives its state deterministically from contract logs alone; anyone can run an equivalent indexer. Optional app adapters have no protocol role, and their disappearance leaves the protocol write and read paths working.",
+      "sources": [
+        {
+          "kind": "file",
+          "path": "docs/architecture/AUTONOMOUS-TARGET-DATA-SPEC.md",
+          "note": "Section 12, adapters not processors"
+        },
+        {
+          "kind": "file",
+          "path": "docs/architecture/ETS-PROTOCOL-CONSTITUTION.md",
+          "note": "No Protocol Processors"
+        }
+      ]
+    },
+    "operator_surface": {
+      "primary": "cli",
+      "agent_and_integrator_surface": "channel_api",
+      "channel_admin_dashboard": "launch_scope",
+      "channel_operator_gui": "channel_manager",
+      "sources": [
+        {
+          "kind": "bead",
+          "id": "ets-3ip4.3",
+          "note": "Launch CLI scope"
+        },
+        {
+          "kind": "bead",
+          "id": "ets-3ip4.8",
+          "note": "Channel Manager — human operator GUI for creating/managing channels (in launch scope, not yet live)"
+        },
+        {
+          "kind": "file",
+          "path": "apps/channel-api/SPEC.md",
+          "note": "Channel-scoped quote, planning, tagging, and discovery surface for agents and integrators"
+        }
+      ]
+    }
+  },
+  "launch_surfaces": [
+    {
+      "id": "ets-core",
+      "kind": "protocol",
+      "status": "live",
+      "launch_role": "foundation",
+      "dependency": "protocol",
+      "claim_boundary": "The simplified contracts were deployed fresh to Base Sepolia under ets-ount.15 (2026-11-25); addresses are in docs/deployment/BASE-SEPOLIA-DEPLOYMENT.md. Testnet only.",
+      "sources": [
+        {
+          "kind": "file",
+          "path": "packages/contracts/src/deployments.ts"
+        }
+      ]
+    },
+    {
+      "id": "subgraph",
+      "kind": "infrastructure",
+      "status": "live",
+      "launch_role": "foundation",
+      "dependency": "indexing",
+      "version": "0.1.5",
+      "claim_boundary": "v0.1.5 on Graph Studio (ets-base-sepolia-staging), also published to The Graph Network, indexes the ets-ount.15 contracts, including target-data observations and both protocol fees (tagging and target-data) per operation, record, observation, sponsor and platform. Tag status is REGISTERED (no coin) or TOKENIZED (ets-zpdc.21). v0.1.4 and later count each mint once in Platform.mintedTagCount (ets-zpdc.23). v0.1.5 adds Channel.url and Channel.description, set by the channel owner (ets-zpdc.31). v0.1.1 lacks the target-data fee fields. Studio is a development endpoint (rate-limited; dormant subgraphs are archived), so do not present it as a durable production read surface.",
+      "sources": [
+        {
+          "kind": "bead",
+          "id": "ets-3ip4.1",
+          "note": "Subgraph deployed to Graph Studio"
+        },
+        {
+          "kind": "file",
+          "path": "apps/data-api/src/version.ts"
+        }
+      ]
+    },
+    {
+      "id": "ets-core-processor",
+      "kind": "infrastructure",
+      "status": "removed",
+      "launch_role": "none",
+      "dependency": "none",
+      "claim_boundary": "Deleted from the repository in ets-ount.12: runtime, CI, stack wiring, monitoring, and ETS_PROCESSOR_KEY. EVENT_PROCESSOR_ROLE was removed from the contracts earlier, in ets-ount.6. Its Fly staging app was suspended with its machine stopped (read-only inventory 2026-11-13); destroying it and its secrets, checkpoint table, and wallets is an operator step in the decommission runbook. Do not present it as part of ETS.",
+      "sources": [
+        {
+          "kind": "bead",
+          "id": "ets-ount.12",
+          "note": "ETS Core Processor runtime and exclusive infrastructure deleted (PR #773)"
+        },
+        {
+          "kind": "file",
+          "path": "docs/deployment/ETS-CORE-PROCESSOR-DECOMMISSION.md",
+          "note": "Operator-executed external cleanup"
+        },
+        {
+          "kind": "file",
+          "path": "docs/development/pilot-house-v1.md",
+          "note": "Read-only Fly inventory, 2026-11-13"
+        }
+      ]
+    },
+    {
+      "id": "tag-coin-minter",
+      "kind": "channel",
+      "status": "live",
+      "launch_role": "primary_demo",
+      "dependency": "optional_adapter",
+      "url": "https://sepolia.t4.ag",
+      "claim_boundary": "Live on Base Sepolia at sepolia.t4.ag (t4.ag and www.t4.ag redirect there until mainnet). One user verb: Mint. Minting is user-initiated from the connected wallet; one TAG coin per hashtag. Do not imply mainnet coins or real-value trading.",
+      "sources": [
+        {
+          "kind": "bead",
+          "id": "ets-3ip4.4",
+          "note": "Minter MVP merged (PR #712)"
+        },
+        {
+          "kind": "bead",
+          "id": "ets-i5zc.1",
+          "note": "Mint vocabulary and home lists (PR #793)"
+        }
+      ]
+    },
+    {
+      "id": "channel-api",
+      "kind": "api",
+      "status": "parked",
+      "launch_role": "none",
+      "dependency": "optional_adapter",
+      "mode": "channel_scoped_quote_plan_tag_recovery",
+      "claim_boundary": "Parked on 2026-11-27: the code stays in apps/channel-api, nothing is deployed, and it is not in launch scope. Do not present a Channel API, its discovery routes, or x402 paid tagging as available. Channel writes go directly to the channel contract, which enforces policy onchain.",
+      "sources": [
+        {
+          "kind": "file",
+          "path": "apps/channel-api/SPEC.md"
+        },
+        {
+          "kind": "file",
+          "path": "docs/product/canon/02-decision-log.md",
+          "note": "Channel API parked; Tagcaster writes onchain directly (2026-11-27)"
+        }
+      ]
+    },
+    {
+      "id": "ets-explorer",
+      "kind": "read_surface",
+      "status": "live",
+      "launch_role": "proof_surface",
+      "dependency": "optional_adapter",
+      "mode": "read_only",
+      "url": "https://sepolia.scan.ets.xyz",
+      "claim_boundary": "Live on Base Sepolia at sepolia.scan.ets.xyz, reading subgraph v0.1.5. It is a read surface; nothing it shows is canonical truth about a target. Do not imply a mainnet explorer (scan.ets.xyz is reserved for it).",
+      "concept": "Browse and verify the tagging graph — who tagged what (with what), where, and why. Evidentiary, not a trading terminal. Tokenization shown as a provenance event, not a market invitation. Primary conversion CTA: create a channel (Channel Manager).",
+      "priority": 1,
+      "sources": [
+        {
+          "kind": "bead",
+          "id": "ets-3ip4.5"
+        },
+        {
+          "kind": "file",
+          "path": "apps/explorer/SPEC.md"
+        },
+        {
+          "kind": "file",
+          "path": "docs/product/canon/04-launch-constellation.md"
+        },
+        {
+          "kind": "file",
+          "path": "docs/deployment/BASE-SEPOLIA-DEPLOYMENT.md",
+          "note": "Apps section: hostnames and Vercel projects"
+        }
+      ]
+    },
+    {
+      "id": "tagcaster",
+      "kind": "channel",
+      "status": "launch_target",
+      "launch_role": "reference_record_writer",
+      "dependency": "optional_adapter",
+      "claim_boundary": "Tagcaster is an external app adapter: github.com/ethereum-tag-service/tagcaster. It is not part of the ETS repository and has no protocol role. It is the soft-launch record writer: it signs each request as its channel's authorized signer (ASSERTED attribution to the cast author) and submits it to the channel contract from its own wallet, with no ETS service in between. Its channel will be an ordinary ETS channel; none exists on the current Base Sepolia deployment yet. Do not present Tagcaster as live; it is not running.",
+      "sources": [
+        {
+          "kind": "bead",
+          "id": "ets-jzt6",
+          "note": "Tagcaster extracted from ETS core into github.com/ethereum-tag-service/tagcaster"
+        },
+        {
+          "kind": "bead",
+          "id": "ets-3ip4.6"
+        },
+        {
+          "kind": "issue",
+          "id": "ethereum-tag-service/tagcaster#2",
+          "note": "Post-POC Tagcaster adapter migration to atomic target data (moved from ets-ount.9)"
+        }
+      ]
+    },
+    {
+      "id": "channel-manager",
+      "kind": "operator_surface",
+      "status": "launch_target",
+      "launch_role": "operator_onramp",
+      "dependency": "optional_adapter",
+      "concept": "Human operator GUI to create and manage channels. The supply side: own a channel, set its policy, fund it, and point agents/apps at it. Not agentic in v1 — it configures the channels the Channel API serves.",
+      "claim_boundary": "In launch scope but not yet live. Do not imply it exists until shipped. Do not imply mainnet operator features. v1 surface scope is TBD.",
+      "sources": [
+        {
+          "kind": "bead",
+          "id": "ets-3ip4.8"
+        },
+        {
+          "kind": "file",
+          "path": "docs/product/canon/04-launch-constellation.md"
+        }
+      ]
+    },
+    {
+      "id": "launch-shell",
+      "kind": "landing_page",
+      "status": "launch_target",
+      "launch_role": "canonical_front_door",
+      "dependency": "optional_adapter",
+      "url": "https://ets.xyz",
+      "staging_url": "https://staging.ets.xyz",
+      "concept": "Protocol hub: one sentence on what ETS is, then three doors — Explore (Tagscan), Mint (t4.ag), Build (GitHub: CLI, contracts, agents) — and an email signup. The \"hashtags were always money\" line belongs to t4.ag, not the protocol site.",
+      "claim_boundary": "The hub is on staging.ets.xyz only (tracks main, signups off, not indexed). ets.xyz still serves the earlier landing page until the quiet launch, which waits for more POC channels; it is released by promoting a deployment. The hub states that ETS is live on Base Sepolia testnet; do not imply mainnet.",
+      "sources": [
+        {
+          "kind": "bead",
+          "id": "ets-i5zc.5",
+          "note": "Hub shipped via PR #791, promoted 2026-11-25"
+        },
+        {
+          "kind": "file",
+          "path": "docs/deployment/ETS-XYZ-RELEASE.md"
+        },
+        {
+          "kind": "bead",
+          "id": "ets-3ip4.7"
+        },
+        {
+          "kind": "file",
+          "path": "docs/product/canon/04-launch-constellation.md"
+        }
+      ]
+    }
+  ]
+}

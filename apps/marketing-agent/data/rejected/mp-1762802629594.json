@@ -1,0 +1,15 @@
+{
+  "id": "mp-1762802629594",
+  "voice": "mikepaler",
+  "platform": "farcaster",
+  "content": "Deployed new feats in the shadow of giants. #smoketest16 whispers secrets of interactive tales yet untold. The web we weave grows richer, thread by ethereal thread.",
+  "status": "rejected",
+  "createdAt": "2025-11-10T19:23:49.594Z",
+  "metadata": {
+    "generator": "voice-mikepaler",
+    "signalType": "github",
+    "significance": 4,
+    "llmGenerated": true,
+    "rejectionReason": "this is close -- but still too flowery. \"whispers secrets\" and \"thread by ethereal thread\" is not my voice."
+  }
+}

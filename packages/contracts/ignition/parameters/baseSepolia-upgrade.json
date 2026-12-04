@@ -1,0 +1,33 @@
+{
+  "ETSAccessControlsUpgrade": {
+    "proxyAddress": "0x26F4B4767e924DA5C799AFBC3745391E49634e9E"
+  },
+  "ETSTokenUpgrade": {
+    "proxyAddress": "0x77616c90aC24Ef6177539d00A8169D596793F6eD"
+  },
+  "ETSChannelBeaconUpgrade": {
+    "beaconAddress": "0x565ADe31D5c99c08800841537Bb99Ef63A1192ac"
+  },
+  "ETSChannelProfileUpgrade": {
+    "channelBeaconAddress": "0x565ADe31D5c99c08800841537Bb99Ef63A1192ac"
+  },
+  "ETSCoreV2Upgrade": {
+    "proxyAddress": "0x9200b9bf715892aD2761D7E932b29E6f0940b78b"
+  },
+  "ETSTokenMintUpgrade": {
+    "tokenProxyAddress": "0x77616c90aC24Ef6177539d00A8169D596793F6eD",
+    "etsProxyAddress": "0x9200b9bf715892aD2761D7E932b29E6f0940b78b",
+    "channelBeaconAddress": "0x565ADe31D5c99c08800841537Bb99Ef63A1192ac",
+    "clankerChain": "baseSepolia",
+    "clankerFactory": "0xE85A59c628F7d27878ACeB4bf3b35733630083a9",
+    "clankerHook": "0xE63b0A59100698f379F9B577441A561bAF9828cc",
+    "clankerPairedToken": "0x4200000000000000000000000000000000000006",
+    "clankerLocker": "0x824bB048a5EC6e06a09aEd115E9eEA4618DC2c8f",
+    "clankerMevModule": "0x71DB365E93e170ba3B053339A917c11024e7a9d4",
+    "clankerDevBuyExtension": "0x691f97752E91feAcD7933F32a1FEdCeDae7bB59c",
+    "rewardCreatorBps": 2000,
+    "rewardMinterBps": 2000,
+    "rewardChannelBps": 2000,
+    "rewardProtocolBps": 4000
+  }
+}

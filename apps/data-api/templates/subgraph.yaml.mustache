@@ -1,0 +1,389 @@
+specVersion: 1.0.0
+schema:
+  file: ./schema.graphql
+description: ETS Subgraph ({{environment}} environment)
+features:
+  - nonFatalErrors
+  - fullTextSearch
+indexerHints:
+  prune: auto
+dataSources:
+  - kind: ethereum/contract
+    name: ETSAccessControls
+    network: {{name}}
+    source:
+      address: "{{config.contracts.ETSAccessControls.address}}"
+      abi: ETSAccessControls
+      startBlock: {{deploymentBlocks.ETSAccessControls}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/ETSAccessControls.ts
+      entities:
+        - Administrator
+        - Platform
+        - Channel
+        - ChannelAdmin
+      abis:
+        - name: ETSAccessControls
+          file: {{abis.ETSAccessControls}}
+        - name: ETSChannel
+          file: {{abis.ETSChannel}}
+        - name: ChannelApiPolicyPlugin
+          file: {{abis.ChannelApiPolicyPlugin}}
+      eventHandlers:
+        - event: Initialized(uint8)
+          handler: handleInitialized
+        - event: Upgraded(indexed address)
+          handler: handleUpgraded
+        - event: PlatformSet(address,address)
+          handler: handlePlatformSet
+        - event: ChannelAdded(indexed address,string,indexed address,indexed address)
+          handler: handleChannelAdded
+        - event: ChannelLockToggled(address)
+          handler: handleChannelToggled
+        - event: RoleGranted(indexed bytes32,indexed address,indexed address)
+          handler: handleRoleGranted
+        - event: RoleRevoked(indexed bytes32,indexed address,indexed address)
+          handler: handleRoleRevoked
+        - event: ReleaseAddressesEmitted(indexed address,indexed address,indexed address,address,address)
+          handler: handleReleaseAddressesEmitted
+  - kind: ethereum/contract
+    name: ETSToken
+    network: {{name}}
+    source:
+      address: "{{config.contracts.ETSToken.address}}"
+      abi: ETSToken
+      startBlock: {{deploymentBlocks.ETSToken}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/ETSToken.ts
+      entities:
+        - Transfer
+      abis:
+        - name: ETSToken
+          file: {{abis.ETSToken}}
+        - name: ETS
+          file: {{abis.ETS}}
+        - name: ETSAccessControls
+          file: {{abis.ETSAccessControls}}
+        - name: ETSChannel
+          file: {{abis.ETSChannel}}
+      eventHandlers:
+        - event: Initialized(uint8)
+          handler: handleInitialized
+        - event: Upgraded(indexed address)
+          handler: handleUpgraded
+        - event: TagMaxStringLengthSet(uint256)
+          handler: handleTagMaxStringLengthSet
+        - event: TagMinStringLengthSet(uint256)
+          handler: handleTagMinStringLengthSet
+        - event: ETSCoreSet(address)
+          handler: handleETSCoreSet
+        - event: AccessControlsSet(address)
+          handler: handleAccessControlsSet
+        - event: TagCreated(indexed uint256,string,string,string,indexed address,address,uint256)
+          handler: handleTagCreated
+          receipt: true
+        - event: TagCoinDeployed(indexed uint256,indexed address)
+          handler: handleTagCoinDeployed
+        - event: TagCoinMinted(indexed uint256,indexed address,indexed address,address,address)
+          handler: handleTagCoinMinted
+  - kind: ethereum/contract
+    name: ETSTarget
+    network: {{name}}
+    source:
+      address: "{{config.contracts.ETSTarget.address}}"
+      abi: ETSTarget
+      startBlock: {{deploymentBlocks.ETSTarget}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/ETSTarget.ts
+      entities:
+        - Target
+        - TargetDataObservation
+        - ETSTargetCoreChange
+        - PendingTargetDataFee
+        - User
+        - Platform
+        - Release
+      abis:
+        - name: ETSTarget
+          file: {{abis.ETSTarget}}
+      eventHandlers:
+        - event: Initialized(uint8)
+          handler: handleInitialized
+        - event: Upgraded(indexed address)
+          handler: handleUpgraded
+        - event: AccessControlsSet(address)
+          handler: handleAccessControlsSet
+        - event: ETSCoreSet(address)
+          handler: handleETSCoreSet
+        - event: TargetCreated(indexed uint256,string,indexed address)
+          handler: handleTargetCreated
+        - event: TargetDataObserved(indexed uint256,indexed address,indexed address,uint8,uint16,bytes32,bytes)
+          handler: handleTargetDataObserved
+  - kind: ethereum/contract
+    name: ETS
+    network: {{name}}
+    source:
+      address: "{{config.contracts.ETS.address}}"
+      abi: ETS
+      startBlock: {{deploymentBlocks.ETS}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/ETS.ts
+      entities:
+        - TaggingRecord
+        - TaggingRecordOperation
+        - PendingTargetDataFee
+      abis:
+        - name: ETSAccessControls
+          file: {{abis.ETSAccessControls}}
+        - name: ETSToken
+          file: {{abis.ETSToken}}
+        - name: ETSTarget
+          file: {{abis.ETSTarget}}
+        - name: ETSChannel
+          file: {{abis.ETSChannel}}
+        - name: ETS
+          file: {{abis.ETS}}
+      eventHandlers:
+        - event: Initialized(uint8)
+          handler: handleInitialized
+        - event: Upgraded(indexed address)
+          handler: handleUpgraded
+        - event: AccessControlsSet(address)
+          handler: handleAccessControlsSet
+        - event: TaggingFeeSet(uint256)
+          handler: handleTaggingFeeSet
+        - event: TargetDataFeeSet(uint256)
+          handler: handleTargetDataFeeSet
+        - event: TargetDataFeeAccrued(indexed address,indexed address,indexed address,uint256)
+          handler: handleTargetDataFeeAccrued
+        - event: TaggingRecordCreated(indexed uint256,uint256[],indexed uint256,string,indexed address,address)
+          handler: handleTaggingRecordCreated
+          receipt: true
+        - event: TaggingRecordUpdated(indexed uint256,uint8,uint256[])
+          handler: handleTaggingRecordUpdated
+        - event: TaggerSelfModified(indexed uint256,indexed address,uint8)
+          handler: handleTaggerSelfModified
+        - event: FundsWithdrawn(indexed address,uint256)
+          handler: handleFundsWithdrawn
+  - kind: ethereum/contract
+    name: ClankerFactory
+    network: {{name}}
+    source:
+      address: "{{config.contracts.ClankerFactory.address}}"
+      abi: ClankerFactory
+      startBlock: {{deploymentBlocks.ClankerFactory}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/ClankerFactory.ts
+      entities:
+        - Tag
+      abis:
+        - name: ClankerFactory
+          file: {{abis.ClankerFactory}}
+      eventHandlers:
+        - event: TokenCreated(address,indexed address,indexed address,string,string,string,string,string,int24,address,bytes32,address,address,address,uint256,address[])
+          handler: handleTokenCreated
+  - kind: ethereum/contract
+    name: ClankerLpLocker
+    network: {{name}}
+    source:
+      address: "{{config.contracts.ClankerLpLocker.address}}"
+      abi: ClankerLpLocker
+      startBlock: {{deploymentBlocks.ClankerLpLocker}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/ClankerLpLocker.ts
+      entities:
+        - TagCoinReward
+      abis:
+        - name: ClankerLpLocker
+          file: {{abis.ClankerLpLocker}}
+      eventHandlers:
+        - event: ClaimedRewards(indexed address,uint256,uint256,uint256[],uint256[])
+          handler: handleClaimedRewards
+{{#if config.contracts.ChannelApiSettlementRouter}}
+  - kind: ethereum/contract
+    name: ChannelApiSettlementRouter
+    network: {{name}}
+    source:
+      address: "{{config.contracts.ChannelApiSettlementRouter.address}}"
+      abi: ChannelApiSettlementRouter
+      startBlock: {{deploymentBlocks.ChannelApiSettlementRouter}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/channel-api.ts
+      entities:
+        - ChannelApiRouterContext
+      abis:
+        - name: ChannelApiSettlementRouter
+          file: {{abis.ChannelApiSettlementRouter}}
+      eventHandlers:
+        - event: RouterExecutionIntentConsumed(indexed address,indexed address,indexed bytes32,uint256,uint256)
+          handler: handleRouterExecutionIntentConsumed
+        - event: RouterExecuted(indexed address,indexed bytes32,indexed address,uint256,uint256)
+          handler: handleRouterExecuted
+{{/if}}
+templates:
+  - name: ETSChannel
+    kind: ethereum/contract
+    network: {{name}}
+    source:
+      abi: ETSChannel
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/ETSChannel.ts
+      entities:
+        - Channel
+      abis:
+        - name: ETSChannel
+          file: {{abis.ETSChannel}}
+        - name: ChannelApiPolicyPlugin
+          file: {{abis.ChannelApiPolicyPlugin}}
+      eventHandlers:
+        - event: ChannelPauseToggledByOwner(address)
+          handler: handleChannelPauseToggledByOwner
+        - event: ChannelOwnerChanged(address)
+          handler: handleChannelOwnerChanged
+        - event: ChannelApiPolicySet(indexed address)
+          handler: handleChannelApiPolicySet
+        - event: ChannelProfileSet(string,string)
+          handler: handleChannelProfileSet
+        - event: OwnershipTransferred(indexed address,indexed address)
+          handler: handleOwnershipTransferred
+        - event: Paused(address)
+          handler: handlePausedByOwner
+        - event: Unpaused(address)
+          handler: handleUnpausedByOwner
+  - name: ChannelApiPolicyPlugin
+    kind: ethereum/contract
+    network: {{name}}
+    source:
+      abi: ChannelApiPolicyPlugin
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/channel-api.ts
+      entities:
+        - Channel
+        - ChannelApiPolicy
+        - ChannelApiRequest
+        - ChannelApiRequestLookup
+        - ChannelApiRouterContext
+        - ChannelApiTaggerEpoch
+      abis:
+        - name: ChannelApiPolicyPlugin
+          file: {{abis.ChannelApiPolicyPlugin}}
+        - name: ETSAccessControls
+          file: {{abis.ETSAccessControls}}
+        - name: ETSChannel
+          file: {{abis.ETSChannel}}
+      eventHandlers:
+        - event: ChannelPolicyInstalled(indexed address,indexed address,uint256)
+          handler: handleChannelPolicyInstalled
+        - event: ApiEnabledChanged(indexed address,bool)
+          handler: handleApiEnabledChanged
+        - event: FundingModeToggled(indexed address,indexed uint8,bool)
+          handler: handleFundingModeToggled
+        - event: AttributionModeToggled(indexed address,indexed uint8,bool)
+          handler: handleAttributionModeToggled
+        - event: SignerAdded(indexed address,indexed address,uint64)
+          handler: handleSignerAdded
+        - event: SignerRemoved(indexed address,indexed address)
+          handler: handleSignerRemoved
+        - event: RouterSubmitterAdded(indexed address,indexed address,uint64)
+          handler: handleRouterSubmitterAdded
+        - event: RouterSubmitterRemoved(indexed address,indexed address)
+          handler: handleRouterSubmitterRemoved
+        - event: RiskCapsUpdated(indexed address,uint256,uint256,uint256)
+          handler: handleRiskCapsUpdated
+        - event: RequestSizeLimitsUpdated(indexed address,uint32,uint32,uint32)
+          handler: handleRequestSizeLimitsUpdated
+        - event: RequestAuthorized(indexed address,indexed bytes32,uint8,uint8)
+          handler: handleRequestAuthorized
+        - event: RouterSubmitterDisabledByEmergency(indexed address,indexed address)
+          handler: handleRouterSubmitterDisabledByEmergency
+        - event: TaggerEpochBumped(indexed address,uint256)
+          handler: handleTaggerEpochBumped
+        - event: PolicyRevisionBumped(indexed address,uint64,bytes32)
+          handler: handlePolicyRevisionBumped
+  - name: ChannelApiSettlementRouter
+    kind: ethereum/contract
+    network: {{name}}
+    source:
+      abi: ChannelApiSettlementRouter
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/channel-api.ts
+      entities:
+        - ChannelApiRouterContext
+      abis:
+        - name: ChannelApiSettlementRouter
+          file: {{abis.ChannelApiSettlementRouter}}
+      eventHandlers:
+        - event: RouterExecutionIntentConsumed(indexed address,indexed address,indexed bytes32,uint256,uint256)
+          handler: handleRouterExecutionIntentConsumed
+        - event: RouterExecuted(indexed address,indexed bytes32,indexed address,uint256,uint256)
+          handler: handleRouterExecuted
+  - name: TagCoin
+    kind: ethereum/contract
+    network: {{name}}
+    source:
+      abi: ERC20
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/TagCoin.ts
+      entities:
+        - TagCoinHolder
+        - TagCoinMetrics
+        - Tag
+      abis:
+        - name: ERC20
+          file: {{abis.ERC20}}
+        - name: ClankerToken
+          file: {{abis.ClankerToken}}
+      eventHandlers:
+        - event: Transfer(indexed address,indexed address,uint256)
+          handler: handleTransfer
+  - name: TagCoinMetadata
+    kind: ethereum/contract
+    network: {{name}}
+    source:
+      abi: ClankerToken
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/mappings/TagCoin.ts
+      entities:
+        - Tag
+      abis:
+        - name: ClankerToken
+          file: {{abis.ClankerToken}}
+      eventHandlers:
+        - event: UpdateImage(string)
+          handler: handleUpdateImage

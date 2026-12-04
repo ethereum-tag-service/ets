@@ -1,0 +1,5 @@
+{
+  "$schema_version": 1,
+  "$description": "Service registry — what to probe. Add a row to monitor a new service.",
+  "services": []
+}

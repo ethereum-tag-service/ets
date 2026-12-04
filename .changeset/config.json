@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.0.2/schema.json",
+  "changelog": ["@changesets/changelog-github", { "repo": "ethereum-tag-service/ets" }],
+  "commit": false,
+  "fixed": [],
+  "linked": [],
+  "access": "restricted",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": [
+    "@ethereum-tag-service/app",
+    "@ethereum-tag-service/site",
+    "@ethereum-tag-service/data-api",
+    "@ethereum-tag-service/examples-*",
+    "@ethereum-tag-service/*-api"
+  ]
+}

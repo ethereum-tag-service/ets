@@ -1,0 +1,228 @@
+# Channel API Alert Rules
+# Application-level silent-failure detection, balance depletion, integrity
+# signals, and recovery-path visibility for the Channel API service.
+
+groups:
+  - name: channel-api-availability
+    rules:
+      - alert: ChannelApiDown
+        expr: up{job="channel-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API is down"
+          description: "The Channel API scrape target has been unreachable for more than 2 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/infra-outage.md"
+
+      - alert: ChannelApiWatcherLagHigh
+        expr: channel_api_operation_watcher_lag_seconds > 60
+        for: 5m
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API watcher lag is high"
+          description: "The router-operation watcher has lagged by more than 60 seconds for 5 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/watcher-lag.md"
+
+      - alert: ChannelApiPostgresErrors
+        expr: increase(channel_api_db_errors_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API Postgres errors are rising"
+          description: "The Channel API has recorded one or more database errors in the last 5 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/infra-outage.md"
+
+      - alert: ChannelApiRedisErrors
+        expr: increase(channel_api_redis_errors_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API Redis errors are rising"
+          description: "The Channel API has recorded one or more Redis errors in the last 5 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/infra-outage.md"
+
+      - alert: ChannelApiRouterPausedRejects
+        expr: increase(channel_api_router_intent_reject_total{reason="router_paused"}[5m]) > 0
+        for: 5m
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API is rejecting requests because the router is paused"
+          description: "Router-funded plans are being rejected with reason=router_paused. This is the traffic-visible proxy until a dedicated router state gauge lands."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/router-paused.md"
+
+  - name: channel-api-recovery
+    rules:
+      - alert: ChannelApiSubmissionUnknownSpike
+        expr: increase(channel_api_submission_unknown_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API submission_unknown outcomes are growing"
+          description: "At least one Channel API submission entered submission_unknown in the last 5 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/submission-unknown-spike.md"
+
+      - alert: ChannelApiStuckOperations
+        expr: sum(channel_api_operations_stuck_total{status=~"planned|external_submitted|submitted|submission_unknown"}) > 100
+        for: 10m
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API has a stuck-operation backlog"
+          description: "More than 100 Channel API operations are stuck across planned, external_submitted, submitted, or submission_unknown states."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/stuck-operations.md"
+
+      - alert: ChannelApiAttestationMismatch
+        expr: increase(channel_api_attestation_mismatch_total[15m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API attestation mismatch detected"
+          description: "One or more router attestation mismatches were recorded in the last 15 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/attestation-mismatch.md"
+
+      - alert: ChannelApiReorgDetected
+        expr: increase(channel_api_finality_transitions_total{to="reorged"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API reorg detected"
+          description: "At least one Channel API operation transitioned into reorged state in the last 5 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/reorg-detected.md"
+
+      - alert: ChannelApiConfirmationTimeHigh
+        expr: histogram_quantile(0.95, sum(rate(channel_api_request_duration_seconds_bucket{route="tag",stage="submit"}[15m])) by (le)) > 120
+        for: 10m
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API confirmation-time proxy is elevated"
+          description: "The p95 /tag submit-stage latency has exceeded 120 seconds for 10 minutes. This is the current proxy until direct confirm/finalize histograms land."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/confirmation-time-spike.md"
+
+      - alert: ChannelApiPreemptionSpike
+        expr: increase(channel_api_requests_total{status="externally_completed"}[15m]) > 5
+        for: 10m
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API externally_completed responses are spiking"
+          description: "A sustained spike of externally_completed responses suggests broadcaster preemption or envelope leakage. This is the current aggregate proxy until a dedicated externally_completed counter lands."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/preemption-spike.md"
+
+  - name: channel-api-economics
+    rules:
+      - alert: ChannelApiChannelBalanceLowWarning
+        expr: channel_api_channel_balance_wei < 100000000000000000
+        for: 10m
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API channel-balance tier is low"
+          description: "A channel tier balance gauge has fallen below 0.1 ETH. This is the current bounded-gauge proxy for the 10x p95 request-fee threshold."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/low-channel-balance.md"
+
+      - alert: ChannelApiChannelBalanceLowCritical
+        expr: channel_api_channel_balance_wei < 30000000000000000
+        for: 10m
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API channel-balance tier is critically low"
+          description: "A channel tier balance gauge has fallen below 0.03 ETH. Treat as page-worthy depletion until a rolling fee-burn metric lands."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/low-channel-balance.md"
+
+      - alert: ChannelApiSubmitterBalanceLowWarning
+        expr: channel_api_submitter_balance_wei < 30000000000000000
+        for: 10m
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API submitter balance is low"
+          description: "A submitter balance gauge has fallen below 0.03 ETH. This is the current bounded-gauge proxy for the 10x p95 tx-gas threshold."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/low-submitter-balance.md"
+
+      - alert: ChannelApiSubmitterBalanceLowCritical
+        expr: channel_api_submitter_balance_wei < 10000000000000000
+        for: 10m
+        labels:
+          severity: critical
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API submitter balance is critically low"
+          description: "A submitter balance gauge has fallen below 0.01 ETH."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/low-submitter-balance.md"
+
+      - alert: ChannelApiStalePlanRejectSpike
+        expr: increase(channel_api_stale_plan_rejects_total[15m]) > 5
+        for: 10m
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API stale-plan rejects are spiking"
+          description: "More than five stale-plan rejects were recorded in the last 15 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/stale-plan-spike.md"
+
+  - name: channel-api-integrity
+    rules:
+      - alert: ChannelApiProvenanceFloorViolation
+        expr: increase(channel_api_provenance_floor_violations_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API provenance-floor violation detected"
+          description: "The provenance-floor violation counter increased in the last 5 minutes. Treat every occurrence as ticket-worthy."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/provenance-floor-violation.md"
+
+      - alert: ChannelApiDelegationEpochMismatchSpike
+        expr: increase(channel_api_delegation_rejects_total{reason="epoch_mismatch"}[15m]) > 5
+        for: 10m
+        labels:
+          severity: warning
+          layer: api
+          service: channel-api
+        annotations:
+          summary: "Channel API delegation epoch mismatches are spiking"
+          description: "More than five delegation rejects with reason=epoch_mismatch were recorded in the last 15 minutes."
+          runbook_url: "https://github.com/ethereum-tag-service/ets/blob/main/docs/runbooks/channel-api/delegation-epoch-spike.md"

@@ -1,0 +1,39 @@
+# Prometheus Configuration for ETS Observability
+# Scrapes metrics from the Channel API
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    environment: 'development'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+# Load alert rules
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+scrape_configs:
+  # Channel API (API service)
+  - job_name: 'channel-api'
+    static_configs:
+      - targets: ['host.docker.internal:3001']
+    relabel_configs:
+      - target_label: layer
+        replacement: 'api'
+      - target_label: service
+        replacement: 'channel-api'
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: 'channel_api_.*|up|process_.*'
+        action: keep
+
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

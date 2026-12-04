@@ -1,0 +1,48 @@
+{
+  "name": "@ethereum-tag-service/channel-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ETS Channel API storage primitives and owned Drizzle migrations",
+  "author": "Ethereum Tag Service <team@ets.xyz>",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "dev": "tsx src/index.ts",
+    "discovery:check": "node --import tsx scripts/e2e/discovery-check.ts",
+    "pretest": "pnpm --filter @ethereum-tag-service/channel-api-types build",
+    "pretypecheck": "pnpm --filter @ethereum-tag-service/channel-api-types build",
+    "start": "node dist/index.js",
+    "test": "node --test --import tsx src/*.test.ts src/**/*.test.ts",
+    "test:integration": "node --test --import tsx integration/*.test.ts",
+    "test:integration:router": "node --test --import tsx integration/router-harness.test.ts",
+    "test:integration:sponsored": "node --test --import tsx integration/sponsored-harness.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ethereum-tag-service/contracts": "workspace:*",
+    "@ethereum-tag-service/channel-api-types": "workspace:*",
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.216.0",
+    "@opentelemetry/resources": "^2.7.1",
+    "@opentelemetry/sdk-trace-base": "^2.7.1",
+    "@opentelemetry/sdk-trace-node": "^2.7.1",
+    "@opentelemetry/semantic-conventions": "^1.40.0",
+    "drizzle-orm": "^0.45.1",
+    "fastify": "^5.8.5",
+    "pg": "^8.17.2",
+    "pino": "^8.21.0",
+    "pino-pretty": "^10.3.1",
+    "viem": "^2.39.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.9",
+    "@types/pg": "^8.16.0",
+    "drizzle-kit": "^0.31.8",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.2"
+  }
+}

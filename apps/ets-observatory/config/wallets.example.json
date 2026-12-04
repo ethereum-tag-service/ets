@@ -1,0 +1,20 @@
+{
+  "$schema_version": 2,
+  "$description": "Example wallet registry. Copy to wallets.local.json (gitignored) and fill in real addresses. Layer field aligns with ETS architecture: L1=Protocol, L2=Infrastructure, L3=Application.",
+  "wallets": [
+    {
+      "role": "Deployer",
+      "layer": "L1",
+      "address": "0x0000000000000000000000000000000000000001",
+      "warn_eth": 0.1,
+      "critical_eth": 0.01
+    },
+    {
+      "role": "Clanker",
+      "layer": "L2",
+      "address": "0x0000000000000000000000000000000000000002",
+      "warn_eth": 0.05,
+      "critical_eth": 0.01
+    }
+  ]
+}

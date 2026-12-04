@@ -1,0 +1,37 @@
+{
+  "phase": "quiet-construction",
+  "rateLimits": {
+    "daily": 3,
+    "weekly": 10
+  },
+  "voices": {
+    "etsxyz": {
+      "enabled": true,
+      "frequency": {
+        "min": 1,
+        "max": 3,
+        "unit": "week"
+      }
+    },
+    "mikepaler": {
+      "enabled": false,
+      "frequency": {
+        "min": 1,
+        "max": 2,
+        "unit": "week"
+      }
+    }
+  },
+  "harvesters": {
+    "github": {
+      "enabled": true
+    },
+    "blockchain": {
+      "enabled": false
+    },
+    "development": {
+      "enabled": false
+    }
+  },
+  "significanceThreshold": 3
+}

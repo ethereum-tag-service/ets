@@ -1,0 +1,48 @@
+{
+  "$schema_version": 1,
+  "$description": "Not-yet-observable registry — health signals needed but not yet exposed. Move to metrics.json when implemented.",
+  "gaps": [
+    {
+      "signal": "Deployer/admin wallet balance metric",
+      "layer": "L1",
+      "why": "No Prometheus wallet-balance metric for the deployer; only monitored via RPC scrape in ets-status",
+      "source": "smoke-test-findings.md:218"
+    },
+    {
+      "signal": "Channel API router paused state gauge",
+      "layer": "API",
+      "why": "Alerting can observe router_paused rejects on live traffic, but there is no stateful channel_api_router_paused_state metric for no-traffic detection",
+      "source": "ets-1csp.32"
+    },
+    {
+      "signal": "Channel API externally_completed counter",
+      "layer": "API",
+      "why": "The v2.5 plan calls for channel_api_externally_completed_total{channel_tier}, but the landed telemetry only exposes externally_completed through request status labels",
+      "source": "ets-1csp.32"
+    },
+    {
+      "signal": "Channel API signer-revocation incident metric",
+      "layer": "API",
+      "why": "The plan calls for an alert on unexpected SignerRemoved events, but no dedicated metric is emitted for signer revocations yet",
+      "source": "ets-1csp.32"
+    },
+    {
+      "signal": "Channel API time-to-confirm / time-to-finalize histograms",
+      "layer": "API",
+      "why": "Current telemetry emits request-stage latency and finality transitions, but not direct confirmation/finalization duration histograms",
+      "source": "ets-1csp.32"
+    },
+    {
+      "signal": "Channel API provenanceTier distribution across enabled channels",
+      "layer": "API",
+      "why": "Capabilities snapshots expose provenanceTier per channel, but there is no bounded metric or provisioned datasource for a live distribution panel",
+      "source": "ets-1csp.32"
+    },
+    {
+      "signal": "Channel API Top Channels drill-down datasource",
+      "layer": "API",
+      "why": "Grafana is provisioned with Prometheus only; per-channel drill-down requires an operation-ledger or subgraph datasource to avoid high-cardinality Prometheus labels",
+      "source": "ets-1csp.32"
+    }
+  ]
+}

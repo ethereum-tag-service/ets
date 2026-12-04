@@ -1,0 +1,23 @@
+# Grafana Datasource Provisioning (Cloud / Fly.io)
+# Connects to Fly.io's managed Prometheus via their HTTP API.
+#
+# Required env vars:
+#   FLY_ORG_SLUG - Fly.io org slug (e.g. "personal")
+#   FLY_PROMETHEUS_TOKEN - Fly.io auth token (FlyV1 format)
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: grafanacloud-prom
+    type: prometheus
+    access: proxy
+    url: https://api.fly.io/prometheus/${FLY_ORG_SLUG}
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: "15s"
+      httpMethod: POST
+      httpHeaderName1: Authorization
+    secureJsonData:
+      httpHeaderValue1: FlyV1 ${FLY_PROMETHEUS_TOKEN}

@@ -1,0 +1,142 @@
+#!/bin/bash
+# ETS pre-commit hook
+#
+# Steps:
+# 1. UBS bug scan on staged JS/TS files
+# 2. Biome lint: auto-fix staged files, re-stage, verify clean
+#
+# Install: git config core.hooksPath .hooks
+# Or:      ln -sf ../../.hooks/pre-commit .git/hooks/pre-commit
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+# The bd execution graph is a local shared database, never a Git payload.
+if (cd "$REPO_ROOT" && git diff --cached --name-only --diff-filter=ACMRT -- .beads | grep -q .); then
+    echo "Refusing staged .beads paths; the bd graph is backed up outside Git." >&2
+    exit 1
+fi
+
+# ── Collect staged files ────────────────────────────────────────────────
+
+STAGED_FILES=$(cd "$REPO_ROOT" && git diff --cached --name-only --diff-filter=ACMR)
+if [ -z "$STAGED_FILES" ]; then
+    exit 0
+fi
+
+# ── Step 2: UBS bug scan ────────────────────────────────────────────────
+
+if command -v ubs &> /dev/null; then
+    # Load .ubsignore patterns
+    IGNORE_PATTERNS=""
+    if [ -f "$REPO_ROOT/.ubsignore" ]; then
+        IGNORE_PATTERNS=$(grep -v '^\s*#' "$REPO_ROOT/.ubsignore" | grep -v '^\s*$')
+    fi
+
+    SCAN_DIR=$(mktemp -d)
+    trap "rm -rf $SCAN_DIR" EXIT
+
+    FILE_COUNT=0
+    while IFS= read -r file; do
+        # Check against ignore patterns
+        IGNORED=false
+        if [ -n "$IGNORE_PATTERNS" ]; then
+            while IFS= read -r pattern; do
+                # Support both exact match and prefix/directory match
+                case "$file" in
+                    "$pattern"|"$pattern"/*)
+                        IGNORED=true
+                        break
+                        ;;
+                esac
+            done <<< "$IGNORE_PATTERNS"
+        fi
+
+        if [ "$IGNORED" = true ]; then
+            continue
+        fi
+
+        case "$file" in
+            *.js|*.ts|*.jsx|*.tsx|*.mjs|*.cjs)
+                mkdir -p "$SCAN_DIR/$(dirname "$file")"
+                (cd "$REPO_ROOT" && git show ":$file") > "$SCAN_DIR/$file" 2>/dev/null
+                FILE_COUNT=$((FILE_COUNT + 1))
+                ;;
+        esac
+    done <<< "$STAGED_FILES"
+
+    if [ "$FILE_COUNT" -gt 0 ]; then
+        UBS_OUTPUT=$(ubs --format=jsonl "$SCAN_DIR" 2>/dev/null || true)
+        CRITICAL_COUNT=$(echo "$UBS_OUTPUT" | python3 -c "
+import sys, json
+total = 0
+for line in sys.stdin:
+    try:
+        obj = json.loads(line.strip())
+        if obj.get('severity') == 'critical':
+            total += obj.get('count', 1)
+    except: pass
+print(total)
+" 2>/dev/null || echo "0")
+
+        if [ "$CRITICAL_COUNT" -gt 0 ] 2>/dev/null; then
+            echo ""
+            ubs "$SCAN_DIR" 2>/dev/null || true
+            echo ""
+            echo -e "\033[1mPre-commit: ${CRITICAL_COUNT} critical issue(s) found.\033[0m"
+            echo "Fix issues or add paths to .ubsignore for false positives."
+            exit 1
+        fi
+    fi
+fi
+
+# ── Step 3: Biome lint ──────────────────────────────────────────────────
+# Auto-fix staged files, re-stage only those same files, then verify.
+# Safe on shared filesystems because we never `git add .`.
+
+LINT_FILES=""
+while IFS= read -r file; do
+    case "$file" in
+        *.js|*.ts|*.jsx|*.tsx|*.mjs|*.cjs|*.json)
+            LINT_FILES="$LINT_FILES $file"
+            ;;
+    esac
+done <<< "$STAGED_FILES"
+
+if [ -n "$LINT_FILES" ]; then
+    # Auto-fix (may modify files). Show warnings but don't block on fix failures —
+    # the verify step below catches remaining issues.
+    FIX_OUTPUT=$(cd "$REPO_ROOT" && npx biome check --fix --unsafe $LINT_FILES 2>&1) || true
+    FIX_EXIT=$?
+    if [ $FIX_EXIT -ne 0 ] && ! echo "$FIX_OUTPUT" | grep -q "No files were processed"; then
+        echo "Warning: Biome auto-fix exited with code $FIX_EXIT"
+    fi
+
+    # Re-stage only the files that were already staged.
+    # NOTE: This re-stages the entire file, not just previously staged hunks.
+    # If you partially staged a file, the auto-fix will pull in all changes.
+    # This is a known limitation of the lint-fix-restage pattern.
+    for f in $LINT_FILES; do
+        if [ -f "$REPO_ROOT/$f" ]; then
+            (cd "$REPO_ROOT" && git add "$f")
+        fi
+    done
+
+    # Verify — fail the commit if lint errors remain
+    # Note: biome returns non-zero when all files are ignored (e.g., AssemblyScript tests)
+    LINT_OUTPUT=$(cd "$REPO_ROOT" && npx biome check $LINT_FILES 2>&1)
+    LINT_EXIT=$?
+    if [ $LINT_EXIT -ne 0 ]; then
+        # Ignore "No files were processed" (all files in ignore list)
+        if echo "$LINT_OUTPUT" | grep -q "No files were processed"; then
+            true  # all files ignored, nothing to lint
+        else
+            echo ""
+            echo "$LINT_OUTPUT"
+            echo ""
+            echo -e "\033[1mPre-commit: Biome lint errors remain after auto-fix.\033[0m"
+            exit 1
+        fi
+    fi
+fi
+
+exit 0

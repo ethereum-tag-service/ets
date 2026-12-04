@@ -1,0 +1,18 @@
+{
+  "name": "@ethereum-tag-service/clanker-research",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Research scripts for testing Clanker token deployments",
+  "type": "module",
+  "scripts": {
+    "deploy:test": "tsx scripts/deploy-test-token.ts"
+  },
+  "dependencies": {
+    "clanker-sdk": "^4.2.8",
+    "viem": "^2.31.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

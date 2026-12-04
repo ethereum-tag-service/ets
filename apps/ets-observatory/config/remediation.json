@@ -1,0 +1,34 @@
+{
+  "$schema_version": 1,
+  "$description": "Remediation registry — maps detected conditions to advisory actions. NEVER auto-execute.",
+  "remediations": [
+    {
+      "condition": "Machine stopped/failed",
+      "layer": "L2/L3",
+      "severity": "critical",
+      "action": "flyctl machines restart <id> --app <app>",
+      "notes": "Get machine ID from flyctl machines list --app <app> --json"
+    },
+    {
+      "condition": "Health endpoint unreachable",
+      "layer": "L2/L3",
+      "severity": "critical",
+      "action": "Check machine status first; restart if running but unresponsive",
+      "notes": "May indicate OOM or crash loop"
+    },
+    {
+      "condition": "Wallet balance < critical threshold",
+      "layer": "L2",
+      "severity": "critical",
+      "action": "Fund wallet: cast send <addr> --value 0.1ether --rpc-url $RPC --private-key $KEY",
+      "notes": "Use deployer key"
+    },
+    {
+      "condition": "Wallet balance < warn threshold",
+      "layer": "L2",
+      "severity": "warning",
+      "action": "Plan to fund; not yet critical",
+      "notes": "Schedule funding before next heavy use"
+    }
+  ]
+}

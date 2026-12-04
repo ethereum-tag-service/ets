@@ -1,0 +1,125 @@
+@media (max-width: 40em) {
+  body {
+    overflow-wrap: anywhere;
+  }
+  pre {
+    white-space: pre-wrap;
+  }
+  table,
+  caption,
+  thead,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+  caption,
+  th {
+    text-align: start;
+  }
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  tr {
+    margin-block-end: 1em;
+  }
+  table.records > tbody > tr > :nth-child(1)::before {
+    content: "Record: ";
+    content: "Record: " / "";
+  }
+  table.records > tbody > tr > :nth-child(2)::before {
+    content: "Type: ";
+    content: "Type: " / "";
+  }
+  table.records > tbody > tr > :nth-child(3)::before {
+    content: "Target: ";
+    content: "Target: " / "";
+  }
+  table.records > tbody > tr > :nth-child(4)::before {
+    content: "Tags: ";
+    content: "Tags: " / "";
+  }
+  table.records > tbody > tr > :nth-child(5)::before {
+    content: "Tagger: ";
+    content: "Tagger: " / "";
+  }
+  table.records > tbody > tr > :nth-child(6)::before {
+    content: "Channel: ";
+    content: "Channel: " / "";
+  }
+  table.records > tbody > tr > :nth-child(7)::before {
+    content: "Created (UTC): ";
+    content: "Created (UTC): " / "";
+  }
+  table.records > tbody > tr > :nth-child(8)::before {
+    content: "Cost: ";
+    content: "Cost: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(1)::before {
+    content: "Operation: ";
+    content: "Operation: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(2)::before {
+    content: "Action: ";
+    content: "Action: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(3)::before {
+    content: "Block: ";
+    content: "Block: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(4)::before {
+    content: "Operation time (UTC): ";
+    content: "Operation time (UTC): " / "";
+  }
+  table.operations > tbody > tr > :nth-child(5)::before {
+    content: "Transaction: ";
+    content: "Transaction: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(6)::before {
+    content: "Tagger: ";
+    content: "Tagger: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(7)::before {
+    content: "Attribution: ";
+    content: "Attribution: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(8)::before {
+    content: "Tags added: ";
+    content: "Tags added: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(9)::before {
+    content: "Tags removed: ";
+    content: "Tags removed: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(10)::before {
+    content: "Gas sponsor: ";
+    content: "Gas sponsor: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(11)::before {
+    content: "Fee sponsor: ";
+    content: "Fee sponsor: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(12)::before {
+    content: "Settlement payer: ";
+    content: "Settlement payer: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(13)::before {
+    content: "Tagging fee: ";
+    content: "Tagging fee: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(14)::before {
+    content: "Target-data fee: ";
+    content: "Target-data fee: " / "";
+  }
+  table.operations > tbody > tr > :nth-child(15)::before {
+    content: "Protocol fee: ";
+    content: "Protocol fee: " / "";
+  }
+}

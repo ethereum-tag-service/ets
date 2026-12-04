@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETS — Ethereum Tag Service</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ets.xyz only: one centred column. Everything else is the shared sheet. */
+body { max-width: 46rem; margin: 0 auto; padding: 4rem 1.25rem 2rem; }
+h1 { font-size: 2.25rem; margin: 0 0 0.5rem; }
+main > p:first-of-type { font-size: 1.2rem; }
+table { width: 100%; margin: 2rem 0; }
+tbody th { background: var(--shade); font-weight: bold; }
+footer { text-align: center; }
+@media (max-width: 40em) { body { padding: 2rem 0.75rem; } table, tbody, tr, th, td { display: block; } tr { margin-bottom: 1em; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Ethereum Tag Service</h1>
+<p>An open protocol for tagging records with provenance, used by apps, agents and people.</p>
+<p>Live on Base Sepolia testnet.</p>
+<table>
+<tbody>
+<tr><th scope="row">Explore</th><td>Tags, targets and tagging records with their provenance.</td><td>ETScan · <a href="https://sepolia.scan.ets.xyz"><code>sepolia.scan.ets.xyz</code></a></td></tr>
+<tr><th scope="row">Mint</th><td>Mint a coin for any hashtag.</td><td>t4.ag · <a href="https://sepolia.t4.ag"><code>sepolia.t4.ag</code></a></td></tr>
+<tr><th scope="row">Build</th><td>CLI, contracts and agents. Open source.</td><td>GitHub · <a href="https://github.com/ethereum-tag-service/ets"><code>ethereum-tag-service/ets</code></a></td></tr>
+</tbody>
+</table>
+<form>
+<label for="email">Email updates</label>
+<input id="email" type="email" required placeholder="you@example.com">
+<button type="submit">Subscribe</button>
+</form>
+</main>
+<footer>
+<p><a href="https://farcaster.xyz/ets">Farcaster</a> · <a href="https://x.com/etsxyz">X / Twitter</a></p>
+<p>© Ethereum Tag Service 2026</p>
+</footer>
+</body>
+</html>

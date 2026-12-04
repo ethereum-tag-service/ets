@@ -1,0 +1,28 @@
+{
+  "content": {
+    "id": "ets-1762725692923",
+    "voice": "etsxyz",
+    "platform": "twitter",
+    "content": "What's built in silence echoes loudest.",
+    "status": "draft",
+    "createdAt": "2025-11-09T22:01:32.923Z",
+    "metadata": {
+      "generator": "voice-etsxyz",
+      "signalType": "github",
+      "significance": 7
+    }
+  },
+  "signal": {
+    "type": "github",
+    "subtype": "commit",
+    "timestamp": "2025-11-09T21:56:38.000Z",
+    "data": {
+      "hash": "1f3bea8",
+      "message": "fix(temporal-processor): Fix critical event detection & prepare Explorer UI trading integration",
+      "author": "mpaler"
+    },
+    "significance": 7,
+    "processed": false
+  },
+  "priority": 10
+}

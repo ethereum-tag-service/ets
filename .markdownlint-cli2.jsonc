@@ -1,0 +1,18 @@
+{
+  // markdownlint-cli2 configuration
+  // Extends .markdownlint.jsonc for rule config
+
+  "globs": ["**/*.md"],
+
+  "ignores": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/.next/**",
+    ".changeset/**",
+    ".claude/**",
+    "docs/marketing/artifacts/**",
+    "docs/hardhat-website/**",
+    "research/**"
+  ]
+}

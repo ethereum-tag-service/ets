@@ -1,0 +1,29 @@
+{
+  "content": {
+    "id": "mp-1762803524685",
+    "voice": "mikepaler",
+    "platform": "farcaster",
+    "content": "Swapped the ghost watchers in the temporal-processor with something more... tangible. Manual polling, because sometimes you need the human touch. #smoketest16 shows even tags need a reality check. Remember, a tag is more than a label; it's a beacon in the digital fog.",
+    "status": "draft",
+    "createdAt": "2025-11-10T19:38:44.685Z",
+    "metadata": {
+      "generator": "voice-mikepaler",
+      "signalType": "github",
+      "significance": 7,
+      "llmGenerated": true
+    }
+  },
+  "signal": {
+    "type": "github",
+    "subtype": "commit",
+    "timestamp": "2025-11-10T00:18:51.000Z",
+    "data": {
+      "hash": "da88cb2",
+      "message": "feat(marketing-agent): Interactive publishing workflow with Farcaster defaults (#MARKETING-001)",
+      "author": "mpaler"
+    },
+    "significance": 4,
+    "processed": false
+  },
+  "priority": 9
+}

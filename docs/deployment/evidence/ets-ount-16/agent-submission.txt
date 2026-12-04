@@ -1,0 +1,18 @@
+- Applying tags...
+⚠️  Target data becomes public, permanent onchain calldata. Never include secrets, credentials, private URLs, or personal data.
+- Applying tags...
+✔ Tags applied successfully!
+
+✅ Tags applied
+   Channel: ETSChannel
+   Target: https://eips.ethereum.org/EIPS/eip-20
+   Tags: #erc20, #tokenstandard
+   Attribution: self
+   Request Hash: 0x4f7399f8167b6c465c28588a7b03a75213299ab4e6cd5fc4043e9c25dabbf5d9
+   Fee Quote: 300000000000000 wei
+   Target Data: version 1, 208 bytes (observation emitted)
+   Transaction: 0xa3a95f0fc893d53bd4a689917a989d9615c7bdb70309b7911e9a9185ea90fc75
+   Block: 63581009
+   Path: channel.applyTags(request, payload, auth) — self-funded via msg.value, policy-aware, locally signed, no Channel API service involved
+
+💡 Tip: View target details with 'ets targets info "https://eips.ethereum.org/EIPS/eip-20"'

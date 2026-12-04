@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "createdAt": "2026-11-28T03:51:37.899Z",
+        "reason": "user confirmed 2026-11-28: Tagscan font must match ets.xyz, which uses Helvetica Neue (docs/design/DESIGN.md)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "name": "@ethereum-tag-service/contracts",
+  "author": "Ethereum Tag Service <team@ets.xyz>",
+  "description": "Composable content tagging service for Web3",
+  "license": "MIT",
+  "version": "1.0.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ethereum-tag-service/ets.git",
+    "directory": "packages/contracts"
+  },
+  "keywords": ["ets", "composable", "nft", "tagging"],
+  "bugs": {
+    "url": "https://github.com/orgs/ethereum-tag-service/discussions"
+  },
+  "homepage": "https://ets.xyz",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "exports": {
+    "./deployments": {
+      "types": "./dist/deployments.d.ts",
+      "import": "./dist/deployments.js",
+      "require": "./dist/deployments.cjs"
+    },
+    "./abis": {
+      "types": "./dist/abis.d.ts",
+      "import": "./dist/abis.js",
+      "require": "./dist/abis.cjs"
+    }
+  },
+  "main": "./dist/deployments.js",
+  "module": "./dist/deployments.js",
+  "types": "./dist/deployments.d.ts",
+  "files": ["dist", "contracts"],
+  "scripts": {
+    "build": "pnpm build:package",
+    "build:contracts": "pnpm compile",
+    "build:package": "bash scripts/build/build-package.sh",
+    "clean": "rm -rf dist",
+    "compile": "hardhat build",
+    "postinstall": "node node_modules/deno-bin/install.js || true",
+    "coverage:invariants": "hardhat test test/ProtocolInvariants.test.ts --coverage",
+    "deploy": "tsx scripts/deployment/deploy.ts",
+    "deploy:localhost": "DEPLOYMENT_TARGET=localhost tsx scripts/deployment/deploy.ts",
+    "deploy:fork:baseSepolia": "DEPLOYMENT_TARGET=fork:baseSepolia tsx scripts/deployment/deploy.ts",
+    "deploy:fork:base": "DEPLOYMENT_TARGET=fork:base tsx scripts/deployment/deploy.ts",
+    "deploy:baseSepolia": "HARDHAT_NETWORK=baseSepolia DEPLOYMENT_TARGET=baseSepolia tsx scripts/deployment/deploy.ts",
+    "deploy:base:staging": "DEPLOYMENT_TARGET=base:staging tsx scripts/deployment/deploy.ts",
+    "deploy:base:production": "DEPLOYMENT_TARGET=base:production tsx scripts/deployment/deploy.ts",
+    "backfill:channel-api-policy": "tsx scripts/deployment/channel-api-policy-backfill.ts",
+    "verify-production": "npx hardhat ignition verify base",
+    "verify-staging": "npx hardhat ignition verify staging",
+    "hardhat": "hardhat",
+    "hardhat:clean": "hardhat clean",
+    "prepublishOnly": "pnpm build",
+    "prettier": "prettier --write 'contracts/**/*.sol'",
+    "solhint": "./node_modules/.bin/solhint contracts/*.sol contracts/**/*.sol",
+    "test": "hardhat test",
+    "test:unit": "hardhat test test/*.test.ts",
+    "test:integration:fork": "hardhat test test/integration/*.test.ts --network forkBaseSepolia",
+    "test:integration:baseSepolia": "hardhat test test/integration/*.test.ts --network baseSepolia",
+    "test:build": "publint --strict",
+    "anvil:fork:baseSepolia": "FORK_TARGET=fork:baseSepolia tsx scripts/deployment/anvil-fork.ts",
+    "anvil:fork:base": "FORK_TARGET=fork:base tsx scripts/deployment/anvil-fork.ts",
+    "fork:install": "cd fork && pnpm install",
+    "fork:start": "cd fork && FORK=base pnpm start:fork",
+    "fork:accounts": "cd fork && FORK=base pnpm accounts"
+  },
+  "devDependencies": {
+    "@enzoferey/ethers-error-parser": "^0.2.3",
+    "@ethereum-tag-service/channel-api-types": "workspace:*",
+    "@ethereum-tag-service/tsconfig": "workspace:*",
+    "@ethersproject/abstract-signer": "^5.6.0",
+    "@ledgerhq/hw-app-eth": "^7.3.0",
+    "@ledgerhq/hw-transport-node-hid": "^6.30.0",
+    "@nomicfoundation/hardhat-ignition": "^3.0.1",
+    "@nomicfoundation/hardhat-ignition-viem": "^3.0.1",
+    "@nomicfoundation/hardhat-keystore": "^3.0.1",
+    "@nomicfoundation/hardhat-network-helpers": "^3.0.0",
+    "@nomicfoundation/hardhat-node-test-runner": "^3.0.2",
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.0",
+    "@nomicfoundation/hardhat-verify": "^3.0.0",
+    "@nomicfoundation/hardhat-viem": "^3.0.0",
+    "@nomicfoundation/hardhat-viem-assertions": "^3.0.1",
+    "@openzeppelin/test-helpers": "^0.5.15",
+    "@typechain/ethers-v5": "^11.1.2",
+    "@typechain/ethers-v6": "^0.5.1",
+    "@types/chai": "^4.2.18",
+    "@types/mocha": "^10.0.1",
+    "@types/node": "^22.18.0",
+    "axios": "^1.6.2",
+    "chai": "^4.5.0",
+    "deno-bin": "1.36.0",
+    "dotenv": "^16.3.1",
+    "ethereumjs-util": "^7.1.4",
+    "ethers": "6.8.1",
+    "hardhat": "^3.0.3",
+    "lodash.merge": "^4.6.2",
+    "node-watch": "^0.7.2",
+    "prettier": "^3.1.1",
+    "prettier-plugin-solidity": "^1.3.1",
+    "random-words": "^1.1.1",
+    "solhint": "^6.0.3",
+    "solhint-plugin-prettier": "^0.1.0",
+    "ts-node": "^10.9.1",
+    "tsup": "^8.2.3",
+    "tsx": "^4.21.0",
+    "typechain": "^8.1.0",
+    "typescript": "~5.8.3",
+    "viem": "^2.36.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^4.9.2",
+    "@openzeppelin/contracts-upgradeable": "^4.9.2",
+    "axios": "^1.6.2"
+  }
+}

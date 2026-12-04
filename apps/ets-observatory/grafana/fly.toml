@@ -1,0 +1,29 @@
+app = 'ets-observatory-grafana-staging'
+primary_region = 'ewr'
+kill_signal = 'SIGTERM'
+kill_timeout = '10s'
+
+[build]
+  dockerfile = 'Dockerfile.cloud'
+
+[env]
+  GF_SERVER_ROOT_URL = 'https://ets-observatory-grafana-staging.fly.dev'
+  GF_SECURITY_ALLOW_EMBEDDING = 'true'
+  # Org slug for Fly Prometheus datasource URL
+  FLY_ORG_SLUG = 'personal'
+
+[mounts]
+  source = 'grafana_data'
+  destination = '/var/lib/grafana'
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1

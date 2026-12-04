@@ -1,0 +1,13 @@
+{
+  "name": "@ethereum-tag-service/examples-api-fetch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.0.4",
+    "vite": "^4.4.5"
+  }
+}

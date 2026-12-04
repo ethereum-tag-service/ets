@@ -1,0 +1,4 @@
+.vercel
+.env*.local
+# Copied from apps/data-api/schema.graphql at build time (scripts/copy-schema.mjs).
+public/schema.graphql

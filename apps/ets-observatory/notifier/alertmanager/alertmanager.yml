@@ -1,0 +1,52 @@
+# Alertmanager Configuration for ETS Observability
+# Routes alerts based on severity and layer
+#
+# DISCORD WEBHOOK SETUP:
+# 1. Create a Discord webhook in your server (Server Settings > Integrations > Webhooks)
+# 2. Copy the webhook URL (do NOT append /slack - the bridge handles format conversion)
+# 3. Add to infrastructure/.env: DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+# 4. Restart services: docker compose -f infrastructure/docker-compose.yml up -d
+#
+# Note: Uses alertmanager-discord bridge container to convert webhook format
+
+global:
+  resolve_timeout: 5m
+
+# Route tree
+route:
+  # Default receiver for unmatched alerts
+  receiver: 'discord-alerts'
+
+  # Group alerts by alertname and service
+  group_by: ['alertname', 'service', 'layer']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+  # Child routes for specific handling
+  routes:
+    # Critical alerts - immediate notification
+    - match:
+        severity: critical
+      receiver: 'discord-critical'
+      group_wait: 10s
+      repeat_interval: 1h
+
+    # Warning alerts - can batch more
+    - match:
+        severity: warning
+      receiver: 'discord-alerts'
+      group_wait: 1m
+      repeat_interval: 4h
+
+# Receivers configuration
+receivers:
+  - name: 'discord-alerts'
+    webhook_configs:
+      - url: 'http://alertmanager-discord:9094'
+        send_resolved: true
+
+  - name: 'discord-critical'
+    webhook_configs:
+      - url: 'http://alertmanager-discord:9094'
+        send_resolved: true

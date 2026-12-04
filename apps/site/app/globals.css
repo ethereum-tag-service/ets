@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * The shared look (owner, 2026-12-01; docs/design/studies/ets-zpdc.3):
+ * the same palette, serif and link colour as Tagscan's stylesheet,
+ * apps/explorer/lib/plain/restack.ts. Change the values there and here
+ * together. A browser without light-dark() keeps the system colours.
+ */
+@layer base {
+  :root {
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --ground: Canvas;
+    --shade: Canvas;
+    --rule: GrayText;
+    --link: LinkText;
+    --visited: VisitedText;
+  }
+
+  @supports (color: light-dark(#000, #fff)) {
+    :root {
+      --ink: light-dark(#0a0a0a, #f2f4f8);
+      --muted: light-dark(#4a4d52, #b4b8c0);
+      --ground: light-dark(#ffffff, #121418);
+      --shade: light-dark(#f2f4f8, #1c1e23);
+      --rule: light-dark(#b9bec7, #454a53);
+      --link: light-dark(#0b4ab8, #8ab4f8);
+      --visited: light-dark(#5b2a91, #c8a6f5);
+    }
+  }
+
+  body {
+    @apply bg-ground font-serif text-base leading-normal text-ink;
+  }
+
+  code {
+    font-size: 0.875em;
+  }
+
+  a {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  a:visited {
+    color: var(--visited);
+  }
+
+  /* Tagscan's focus ring, in the link colour (7.8 and 8.7 to 1 on the ground). */
+  a:focus-visible,
+  input:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+}

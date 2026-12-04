@@ -1,0 +1,108 @@
+# Specialized workflow for Solidity smart contract validation
+#
+# Process flow:
+# 1. Detects changes in packages/contracts/contracts/**
+# 2. When contract changes are found:
+#    - Runs Solhint for static analysis
+#    - Executes contract test suite
+#
+# Environment setup:
+# - Uses test mnemonic for local testing
+# - Disables Ethernal for CI environment
+name: Solidity screener
+env:
+  MNEMONIC_LOCAL: test test test test test test test test test test test junk
+  ETHERNAL_DISABLED: true
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    # paths-filter lists a PR's changed files through the API.
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      contracts: ${{ steps.filter.outputs.contracts }}
+      tests: ${{ steps.filter.outputs.tests }}
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            contracts:
+              - 'packages/contracts/**'
+            tests:
+              - 'packages/contracts/**'
+
+  lint:
+    name: Solhint
+    needs: changes
+    if: ${{ needs.changes.outputs.contracts == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Solhint
+        run: |
+          cd packages/contracts/
+          pnpm run solhint
+
+  test:
+    name: Contract Tests
+    needs: changes
+    if: ${{ needs.changes.outputs.tests == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Channel API types ship as a workspace package consumed by contract
+      # tests via @ethereum-tag-service/channel-api-types. Build its dist/
+      # before tests run, otherwise the test files crash with
+      # ERR_MODULE_NOT_FOUND on the import.
+      - name: Build workspace dependencies
+        run: pnpm --filter @ethereum-tag-service/channel-api-types build
+
+      - name: Run Tests
+        run: |
+          cd packages/contracts
+          pnpm run test

@@ -1,0 +1,1142 @@
+# Fulltext search surfaces (The Graph fullTextSearch feature). These are the
+# launch search contracts: observation display fields and target URIs are
+# searchable directly from GraphQL, with no bespoke ETS search service.
+type _Schema_
+  @fulltext(
+    name: "targetDataObservationSearch"
+    language: en
+    algorithm: rank
+    include: [{ entity: "TargetDataObservation", fields: [{ name: "title" }, { name: "description" }] }]
+  )
+  @fulltext(
+    name: "targetSearch"
+    language: en
+    algorithm: rank
+    include: [{ entity: "Target", fields: [{ name: "targetURI" }] }]
+  )
+
+enum TargetType {
+  URL
+  BLINK
+  UNKNOWN
+}
+
+enum BlinkChainAssetType {
+  TXN
+  BLOCK
+  WALLET
+  RECORD
+  TOKEN
+  NFT
+  UNKNOWN
+}
+
+enum TagStatus {
+  REGISTERED # Tag exists on-chain with no coin (coinAddress is null)
+  TOKENIZED # Tag coin minted (TagCoinMinted or TagCoinDeployed); coinAddress is set
+}
+
+enum TaggingAction {
+  CREATE # Synthetic action for initial record creation
+  APPEND # Add tags to existing record
+  REPLACE # Reserved — contracts decompose into APPEND+REMOVE internally; not currently emitted
+  REMOVE # Remove tags from existing record
+}
+
+enum AttributionMode {
+  ASSERTED
+  DELEGATED
+  SELF
+  IMPLICIT_SELF
+}
+
+enum FundingMode {
+  DIRECT
+  ROUTER
+  SPONSORED
+}
+
+enum ProvenanceTier {
+  UNCONFIGURED
+  SELF_ONLY
+  CONSENT_REQUIRED
+  ANY
+}
+
+enum AttributionSource {
+  OBSERVED # Directly observed from the originating event
+  CORRECTED # Re-attributed by a subsequent correction event (TaggerSelfModified)
+}
+
+enum GasSponsoredAccuracy {
+  EXACT
+  ESTIMATED
+  UNAVAILABLE
+}
+
+enum FinalityStatus {
+  PENDING
+  CONFIRMED
+  FINALIZED
+  REORGED
+}
+
+# Address-based ETS participant. May represent an EOA, smart wallet, or contract.
+type User @entity {
+  "Ethereum address as ID"
+  id: ID!
+
+  "First time this address was seen in any capacity"
+  firstSeen: BigInt!
+
+  "Last activity timestamp"
+  lastActive: BigInt!
+
+  # Role tracking (derived from relationships)
+  "Whether this user has created any tags"
+  isCreator: Boolean!
+
+  "Whether this user has created any tagging records"
+  isTagger: Boolean!
+
+  "Whether this user owns any channels"
+  isChannelOwner: Boolean!
+
+  "Whether this user is an administrator"
+  isAdministrator: Boolean!
+
+  "Whether this user is a channel admin"
+  isChannelAdmin: Boolean!
+
+  "Whether this address has ever sponsored an ETS operation"
+  isSponsor: Boolean!
+
+  # Creation Statistics
+  "Total number of TAGs created"
+  tagsCreated: BigInt!
+
+  "Total number of tags created that were added to tagging records"
+  createdTagsAddedToTaggingRecords: BigInt!
+
+  "Total number of tags created that were removed from tagging records"
+  createdTagsRemovedFromTaggingRecords: BigInt!
+
+  "Total revenue from tags created by this user"
+  createdTagsTaggingFeeRevenue: BigInt!
+
+  # Tagging Statistics
+  "Total number of tagging records created"
+  taggingRecordsCreated: BigInt!
+
+  "Total tagging record transactions"
+  taggingRecordTxns: BigInt!
+
+  "Total tags applied in tagging records"
+  tagsApplied: BigInt!
+
+  "Total tags removed from tagging records"
+  tagsRemoved: BigInt!
+
+  "Total tagging fees paid"
+  feesPaid: BigInt!
+    @deprecated(reason: "Legacy metric; attributed to credited tagger and inaccurate for sponsored flows.")
+
+  # Sponsorship Statistics
+  "Total number of TAG creations sponsored via gas payment"
+  tagCreationsSponsored: BigInt!
+
+  "Total number of tagging record operations gas-sponsored by this address"
+  taggingRecordsGasSponsored: BigInt!
+
+  "Total number of tagging record operations fee-sponsored by this address (operations whose ETS protocol fee, tagging plus target-data, was non-zero)"
+  taggingRecordsFeeSponsored: BigInt!
+
+  "Total gas sponsored in wei when available"
+  totalGasSponsoredWei: BigInt
+
+  "Precision of totalGasSponsoredWei"
+  gasSponsoredWeiAccuracy: GasSponsoredAccuracy!
+
+  "Total ETS protocol tagging fees sponsored in wei (excludes target-data fees)"
+  totalTaggingFeesSponsoredWei: BigInt!
+
+  "Total ETS target-data fees sponsored in wei, summed from TargetDataFeeAccrued events this address paid"
+  totalTargetDataFeesSponsoredWei: BigInt!
+
+  "Total ETS protocol fees sponsored in wei (totalTaggingFeesSponsoredWei + totalTargetDataFeesSponsoredWei)"
+  totalProtocolFeesSponsoredWei: BigInt!
+
+  # TAG Coin Trading Earnings
+  # Per-wallet aggregations across all tags this user holds a role on.
+  # Intentionally no protocolEarningsEth — the PROTOCOL role is a platform-level
+  # destination, not a per-user role. Protocol revenue aggregates on Platform.protocolEarningsEth.
+  "Total ETH earned as a TAG creator"
+  creatorEarningsEth: BigDecimal!
+
+  "Total ETH earned as a TAG minter"
+  minterEarningsEth: BigDecimal!
+
+  "Total ETH earned as a channel owner"
+  channelEarningsEth: BigDecimal!
+
+  # TAG Coin Trading Statistics
+  # DISABLED: Swap tracking deferred - these fields not being populated
+  "Total number of TAG coin trades made by this user (DISABLED - swap tracking deferred)"
+  tradeCount: BigInt!
+
+  "Total ETH volume traded (DISABLED - swap tracking deferred)"
+  tradeVolumeEth: BigDecimal!
+
+  # Channel Ownership Statistics
+  "Total number of channels owned"
+  channelsOwned: BigInt!
+
+  "Total number of channels created"
+  channelsCreated: BigInt!
+
+  # Relationships
+  "TAGs created by this user"
+  createdTags: [Tag!]! @derivedFrom(field: "creatorUser")
+
+  "Tagging records created by this user"
+  createdTaggingRecords: [TaggingRecord!]! @derivedFrom(field: "taggerUser")
+
+  "Tags used by this user (for tagging)"
+  usedTags: [Tag!]!
+
+  "Channels created by this user"
+  createdChannels: [Channel!]! @derivedFrom(field: "creatorUser")
+
+  "Channel currently owned by this user (one-to-one)"
+  ownedChannel: Channel @derivedFrom(field: "ownerUser")
+
+  # DISABLED: Swap tracking deferred - TagCoinSwap entity not being populated
+  # "TAG coin swaps made by this user"
+  # swaps: [TagCoinSwap!]! @derivedFrom(field: "traderUser")
+}
+
+type Target @entity {
+  "Id of Target"
+  id: ID!
+
+  "Target creation date."
+  created: BigInt!
+
+  "Wallet address of Target creator. Usually ETS Core contract."
+  createdBy: String!
+
+  "URI of target."
+  targetURI: String!
+
+  "Type of URI, limited to TargetType enumerated values."
+  targetType: TargetType!
+
+  "Keywords about target, derived from URI."
+  targetTypeKeywords: [String!]
+
+  # === Target-data observations (spec §11) ===
+  # A Target has no canonical metadata. Immutable TargetDataObservation
+  # entities carry everything producers have asserted about it; conflicting
+  # observations coexist and selection is always a consumer-side, derived
+  # choice (spec §11.3) — never stored Target truth.
+  "Total observations emitted for this target (lifetime, monotonic; includes malformed/unknown)."
+  targetDataObservationCount: BigInt!
+
+  "All immutable target-data observations for this target (derived back-ref, query-time)."
+  targetDataObservations: [TargetDataObservation!]! @derivedFrom(field: "target")
+
+  # === Tagging activity backreference ===
+  # Incremented in handleTaggingRecordCreated + ensureTaggingRecord (normal
+  # path). Lifetime count — not decremented on REMOVE operations (a removed
+  # record is still an indexed record). The placeholder pruned-state path in
+  # ensureTaggingRecord skips the increment because it sets target = "0".
+  "Total tagging records that cite this target (lifetime, monotonic)."
+  taggingRecordCount: BigInt!
+
+  "Tagging records that cite this target (derived back-ref, query-time)."
+  taggingRecords: [TaggingRecord!]! @derivedFrom(field: "target")
+}
+
+# Indexer classification of an observation's bytes (spec §11.2). Applies only
+# to emitted observations: a version-0 envelope emits nothing (spec §7), so
+# there is no "none" value here.
+enum TargetDataClassification {
+  VALID # version 1, passes the ADR-002 Target Metadata v0 validator (incl. byte-level duplicate-key check)
+  MALFORMED # version 1, fails v0 validation — raw bytes and provenance retained, no searchable projection
+  UNKNOWN # version >= 2 — raw bytes and provenance retained, never parsed as v0
+}
+
+# One immutable target-data observation (spec §5, §11.1). Identity is
+# positional — (chainId, transactionHash, logIndex); within this single-chain
+# subgraph the entity id is txHash + logIndex. The same bytes submitted twice
+# are two distinct observations; deduplication is a consumer display choice.
+#
+# Conflicting observations for one target all coexist and are all queryable.
+# No observation is canonical target truth: a "current metadata" view is
+# always a derived consumer selection (spec §11.3). The default selection
+# policy orders by attributionRank desc, timestamp desc, logIndex desc —
+# those ordering fields are exposed here; no selected winner is stored.
+#
+# A tagging record is related to observations only through the shared
+# transaction: each observation is emitted per tagging input, atomically with
+# the tagging action, in the transaction whose hash it carries. Join via
+# TaggingRecord.txnHash / TaggingRecordOperation.transactionHash. The event
+# carries no record pointer, so no record foreign key is stored.
+type TargetDataObservation @entity(immutable: true) {
+  "Observation id: transaction hash concatenated with little-endian i32 log index (graph-ts concatI32, spec §5.2)"
+  id: Bytes!
+
+  "Target this observation describes"
+  target: Target!
+
+  "Producer: the address the observation is attributed to (raw address, filterable)"
+  tagger: Bytes!
+
+  "Producer as User entity"
+  taggerUser: User!
+
+  "Channel contract through which the input was executed (address; equals Channel.id hex for registered channels)"
+  channel: Bytes!
+
+  "Resolved attribution mode of the executing action (spec §6) — may legitimately differ from the record's stored mode"
+  attributionMode: AttributionMode!
+
+  "Selection-policy ordering field (spec §11.3): SELF ≡ IMPLICIT_SELF = 2 > DELEGATED = 1 > ASSERTED = 0"
+  attributionRank: Int!
+
+  "Envelope version exactly as emitted"
+  targetDataVersion: Int!
+
+  "keccak256 of the exact emitted bytes, as emitted (identifies the payload, not the observation)"
+  targetDataHash: Bytes!
+
+  "The exact submitted bytes, raw — including extensions, which are preserved here and never flattened"
+  targetData: Bytes!
+
+  "Indexer classification of the bytes (spec §11.2)"
+  classification: TargetDataClassification!
+
+  "Transaction that emitted the observation (identity coordinate and tagging-record join key)"
+  transactionHash: Bytes!
+
+  "Log index within the transaction (identity coordinate and final ordering tiebreak)"
+  logIndex: BigInt!
+
+  "Block number containing the observation"
+  blockNumber: BigInt!
+
+  "Block timestamp (selection-policy ordering field)"
+  timestamp: BigInt!
+
+  "ETS target-data fee paid for publishing this observation (wei): the TargetDataFeeAccrued amount of the same raw input; 0 when the fee was zero"
+  targetDataFeeWei: BigInt!
+
+  "Address that directly funded the target-data fee (same rule as the tagging fee payer); null when the fee was zero"
+  feeSponsorUser: User
+
+  "Tagging-record operation of the same raw input that the target-data fee is attributed to. Null when the input changed no record after the fee was charged (a no-op append/remove/replace, or a replace whose only change was a removal); the fee still counts here and in the sponsor and platform aggregates"
+  taggingRecordOperation: TaggingRecordOperation
+
+  # Parsed v0 projection — the eight ADR-002 core fields, populated only when
+  # classification == VALID; raw and parsed are stored separately (spec §11.4).
+  # All values are unverified producer assertions; consumers MUST escape them
+  # and MUST NOT auto-fetch URIs (spec §11.4).
+  title: String
+  description: String
+  image: String
+  contentType: String
+  semanticType: String
+  publishedAt: String
+  language: String
+  contentDigest: String
+}
+
+# One change of ETSTarget's ETS Core address — the only caller permitted to
+# emit TargetDataObserved (spec §5.1). Retained as an immutable history so a
+# consumer can verify which emitter was authorized when any observation was
+# produced; the latest entry by (blockNumber, logIndex) is the current core.
+type ETSTargetCoreChange @entity(immutable: true) {
+  "Transaction hash concatenated with little-endian i32 log index"
+  id: Bytes!
+
+  "ETS Core address ETSTarget now accepts observations from"
+  ets: Bytes!
+
+  "Transaction that set the address"
+  transactionHash: Bytes!
+
+  "Log index within the transaction"
+  logIndex: BigInt!
+
+  "Block number of the change"
+  blockNumber: BigInt!
+
+  "Block timestamp of the change"
+  timestamp: BigInt!
+}
+
+# Tag entity for TAG coins
+type Tag @entity {
+  "Sequential tag ID from ETS contract (1, 2, 3...) - canonical identifier"
+  id: ID!
+
+  "TAG coin address (set after mint via TagCoinMinted or legacy TagCoinDeployed)"
+  coinAddress: String
+
+  "Original input string as entered by user"
+  originalInput: String!
+
+  "Display version (formatted for UI)"
+  displayVersion: String!
+
+  "Machine name (lowercase normalized, without # prefix — e.g., 'chocolate')"
+  machineName: String!
+
+  "Wallet credited with creating TAG (legacy - use creatorUser)"
+  creator: Creator!
+
+  "User who created this TAG"
+  creatorUser: User!
+
+  "Contract address of Channel that facilitated TAG creation."
+  channel: Channel!
+
+  "Creation date."
+  timestamp: BigInt!
+
+  # TAG Coin Lifecycle Tracking
+  "REGISTERED (no coin) or TOKENIZED (coin minted)"
+  status: TagStatus!
+
+  "Timestamp when TAG coin was successfully minted (0 while REGISTERED)"
+  mintedAt: BigInt!
+
+  "User who initiated the TAG coin mint (null for legacy mints)"
+  minter: User
+
+  "Channel used to mint the TAG coin (null for legacy mints)"
+  mintChannel: Channel
+
+  "Transaction hash of Clanker TokenCreated event"
+  mintTxHash: String
+
+  "Token metadata URI from Clanker"
+  uri: String
+
+  "TAG coin image URI (from UpdateImage event)"
+  imageUri: String
+
+  "Uniswap V4 pool ID for this TAG coin (from Clanker TokenCreated)"
+  poolId: Bytes
+
+  # Trading Statistics
+  # DISABLED: Swap tracking deferred - these fields not being populated
+  "Total trading volume in ETH (DISABLED - swap tracking deferred)"
+  volumeEth: BigDecimal!
+
+  "Total number of trades (DISABLED - swap tracking deferred)"
+  tradeCount: BigInt!
+
+  "Last trade timestamp (DISABLED - swap tracking deferred)"
+  lastTradeAt: BigInt
+
+  # Usage Tracking
+  "Number of times TAG has been used to tag content."
+  tagAppliedInTaggingRecord: BigInt!
+
+  "Number of times TAG has been removed from tagging record."
+  tagRemovedFromTaggingRecord: BigInt!
+
+  "Total platform revenue from tagging fees for TAG (100% in MVP)."
+  platformRevenue: BigInt!
+
+  # TAG Coin Trading Earnings
+  # Reward split is configured on-chain via ETSToken.setRewardSlots (currently 20/20/20/40).
+  # See apps/data-api/src/mappings/ClankerLpLocker.ts for index semantics.
+  "Total trading fees generated by this TAG (sum of all four role shares)"
+  totalFeesEth: BigDecimal!
+
+  "Creator's share of trading fees"
+  creatorEarningsEth: BigDecimal!
+
+  "Minter's share of trading fees"
+  minterEarningsEth: BigDecimal!
+
+  "Channel owner's share of trading fees"
+  channelEarningsEth: BigDecimal!
+
+  "Protocol's share of trading fees"
+  protocolEarningsEth: BigDecimal!
+
+  # Gas Cost Tracking
+  "Gas used for tag creation transaction"
+  creationGasUsed: BigInt
+
+  "Effective gas price at creation (wei)"
+  creationGasPrice: BigInt
+
+  "Total gas cost for tag creation (gasUsed * gasPrice in wei)"
+  creationGasCostWei: BigInt
+
+  "User entity that paid gas for tag creation (transaction.from)"
+  creationGasPaidBy: User
+
+  "Tagging records containing this TAG."
+  taggingRecords: [TaggingRecord!]! @derivedFrom(field: "tags")
+}
+
+# Lookup entity for finding tags by coin address (after Clanker deployment)
+type TagByCoinAddress @entity {
+  "The coin address as lowercase hex string"
+  id: ID!
+
+  "Reference to the actual Tag entity"
+  tag: Tag!
+}
+
+# Lookup entity for finding tags by Uniswap V4 pool ID
+# NOTE: Still populated by ClankerFactory for potential future swap tracking
+# Currently unused - swap tracking deferred (not scalable for production)
+type TagByPoolId @entity {
+  "The poolId as hex string"
+  id: ID!
+
+  "Reference to the actual Tag entity"
+  tag: Tag!
+}
+
+type TaggingRecord @entity {
+  "Tagging Record Id."
+  id: ID!
+
+  "Tagging record transaction hash."
+  txnHash: String!
+
+  "Entity relationship field for TAGs used in tagging record."
+  tags: [Tag!]
+
+  "Tagging record target as entity relationship."
+  target: Target!
+
+  "Arbitrary identifier for type of tagging record."
+  recordType: String!
+
+  "Tagger (wallet address that triggered tagging record) entity relationship (legacy - use taggerUser)."
+  tagger: Tagger!
+
+  "User who created this tagging record"
+  taggerUser: User!
+
+  "Channel (address of contract that facilitated tagging record creation) entity relationship."
+  channel: Channel!
+
+  "Tagging record creation date."
+  timestamp: BigInt!
+
+  # Gas Cost Tracking
+  "Gas used for this tagging record transaction"
+  gasUsed: BigInt
+
+  "Effective gas price (wei)"
+  gasPrice: BigInt
+
+  "Total gas cost (gasUsed * gasPrice in wei)"
+  gasCostWei: BigInt
+
+  "User entity that paid gas for this tagging (transaction.from)"
+  gasPaidBy: User
+
+  "User that directly funded the ETS protocol fees (tagging + target-data) of the most recent operation; see operations for history"
+  feeSponsorUser: User
+
+  "ETS protocol tagging fee for the most recent operation in wei (nullable for pre-sponsor records)"
+  taggingFeeWei: BigInt
+
+  "ETS target-data fee attributed to the most recent operation in wei"
+  targetDataFeeWei: BigInt
+
+  "Total ETS protocol fee of the most recent operation in wei (taggingFeeWei + targetDataFeeWei)"
+  totalFeeWei: BigInt
+
+  "Stored provenance floor for this record"
+  attributionMode: AttributionMode!
+
+  "Internal: most recent operation ID, used by the correction pattern"
+  lastOperationId: Bytes
+
+  "Immutable operation history for this tagging record"
+  operations: [TaggingRecordOperation!]! @derivedFrom(field: "taggingRecord")
+}
+
+type TaggingRecordOperation @entity(immutable: true) {
+  "Unique operation id built from tx hash + log index"
+  id: Bytes!
+
+  "Tagging record affected by this operation"
+  taggingRecord: TaggingRecord!
+
+  "Tagging action performed"
+  action: TaggingAction!
+
+  "Block number containing the operation"
+  blockNumber: BigInt!
+
+  "Block timestamp for the operation"
+  timestamp: BigInt!
+
+  "Transaction hash for the operation"
+  transactionHash: Bytes!
+
+  "Credited tagger for the operation"
+  taggerUser: User!
+
+  "Address that paid network gas"
+  gasSponsorUser: User!
+
+  "Address that directly funded the ETS protocol fees (tagging + target-data) of this operation; null when totalFeeWei is 0"
+  feeSponsorUser: User
+
+  "ETS protocol tagging fee attributed to this operation (wei): genuinely new tags * taggingFee"
+  taggingFeeWei: BigInt!
+
+  "ETS target-data fee attributed to this operation (wei): the TargetDataFeeAccrued amount of the same raw input, matched by log order (see SPONSOR-PARTICIPANT-IMPLEMENTATION-SPEC.md). Charged on every action, REMOVE included, when the input carries a non-empty envelope"
+  targetDataFeeWei: BigInt!
+
+  "Total ETS protocol fee of this operation (wei): taggingFeeWei + targetDataFeeWei"
+  totalFeeWei: BigInt!
+
+  "Count of genuinely new tags added by this operation"
+  newTagCount: BigInt!
+
+  "Count of tags removed by this operation"
+  removedTagCount: BigInt!
+
+  "Consent strength carried by this operation"
+  attributionMode: AttributionMode!
+
+  "Whether attribution was directly observed or corrected later"
+  attributionSource: AttributionSource!
+
+  "Settlement payer copied from the joined Channel API request when router context is present"
+  settlementPayer: User
+
+  "Canonical request entity joined by txHash when present"
+  channelApiRequest: ChannelApiRequest
+
+  "Superseded observed operation when attributionSource=CORRECTED"
+  correctsOperationId: Bytes
+}
+
+type Administrator @entity {
+  id: ID!
+  firstSeen: BigInt!
+}
+
+type Platform @entity {
+  id: ID!
+  address: String!
+  firstSeen: BigInt!
+
+  # === ETS Registry ===
+  "Total count of targets on ETS"
+  targetCount: BigInt!
+
+  "Total count of TAGs created on ETS"
+  tagCount: BigInt!
+
+  "Total count of tagging records on ETS"
+  taggingRecordCount: BigInt!
+
+  "Total count of currently active (not paused) Channels"
+  channelCountActive: BigInt!
+
+  "Total count of ETS Channels ever created (paused & unpaused)"
+  channelCountLifetime: BigInt!
+
+  "Total count of unique tagger addresses"
+  taggerCount: BigInt!
+
+  "Total count of unique TAG creator addresses"
+  creatorCount: BigInt!
+
+  "Total count of unique sponsor addresses"
+  sponsorCount: BigInt!
+
+  # === Platform Revenue ===
+  "Revenue from tagging fees (in ETH)"
+  taggingFeesRevenueEth: BigDecimal!
+
+  "Total trading fees collected before distribution (in ETH)"
+  tradingFeesRevenueEth: BigDecimal!
+
+  "Revenue from target-data fees (in ETH), summed from TargetDataFeeAccrued"
+  targetDataFeesRevenueEth: BigDecimal!
+
+  "Number of TargetDataFeeAccrued events (fee-paying target-data inputs)"
+  targetDataFeeCount: BigInt!
+
+  "Total platform revenue (tagging + target-data + trading fees)"
+  totalRevenueEth: BigDecimal!
+
+  # === TAG Coin Economy ===
+  "Count of TAGs with minted coins (status=TOKENIZED)"
+  mintedTagCount: BigInt!
+
+  # DISABLED: Swap tracking deferred - these fields not being populated
+  "Total ETH volume across all TAG coin trades (DISABLED - swap tracking deferred)"
+  totalVolumeEth: BigDecimal!
+
+  "Total number of trades across all TAGs (DISABLED - swap tracking deferred)"
+  totalTradeCount: BigInt!
+
+  "Total unique trader addresses (DISABLED - swap tracking deferred)"
+  traderCount: BigInt!
+
+  # === Earnings Distribution ===
+  # Global aggregations. Reward split is set on-chain via ETSToken.setRewardSlots.
+  # Invariant: platformEarningsEth == protocolEarningsEth. The alias is mirrored
+  # by applyPlatformTradingFees in entities/Platform.ts; do not write to it
+  # directly from other mapping sites.
+  "Deprecated — use protocolEarningsEth. Always equal to protocolEarningsEth."
+  platformEarningsEth: BigDecimal! @deprecated(reason: "Use protocolEarningsEth. Will be removed in v0.1.0.")
+
+  "Total creator earnings from trading fees"
+  creatorEarningsEth: BigDecimal!
+
+  "Total minter earnings from trading fees"
+  minterEarningsEth: BigDecimal!
+
+  "Total channel owner earnings from trading fees"
+  channelEarningsEth: BigDecimal!
+
+  "Total protocol earnings from trading fees (PROTOCOL role share, currently 40%)"
+  protocolEarningsEth: BigDecimal!
+
+  # === Aggregate Gas Cost Tracking ===
+  "Total gas cost for all tag creations (wei)"
+  totalTagCreationGasCostWei: BigInt!
+
+  "Total gas cost for all tagging records (wei)"
+  totalTaggingGasCostWei: BigInt!
+
+  "Grand total gas costs across all operations (wei)"
+  totalGasCostWei: BigInt!
+
+  "Total gas cost in ETH (for dashboards)"
+  totalGasCostEth: BigDecimal!
+
+  "Total ETS protocol tagging fees sponsored across all operations (wei)"
+  totalTaggingFeesSponsoredWei: BigInt!
+
+  "Total ETS target-data fees across all TargetDataFeeAccrued events (wei); the wei form of targetDataFeesRevenueEth"
+  totalTargetDataFeesSponsoredWei: BigInt!
+}
+
+type ChannelAdmin @entity {
+  id: ID!
+  firstSeen: BigInt!
+}
+
+type Channel @entity {
+  "Address of Channel contract."
+  id: ID!
+
+  "Name of Channel."
+  name: String!
+
+  "URL the Channel owner set for the Channel (at most 200 bytes; the format is not validated onchain). Null when not set or cleared."
+  url: String
+
+  "Description the Channel owner set for the Channel (at most 160 bytes). Null when not set or cleared."
+  description: String
+
+  "Channel contract is locked by Protocol."
+  lockedByProtocol: Boolean!
+
+  "Channel contract paused by owner"
+  pausedByOwner: Boolean
+
+  "Owner of channel contract (wallet address)"
+  owner: String!
+
+  "User who owns this channel"
+  ownerUser: User!
+
+  "Initial creator of channel contract (wallet address)"
+  creator: String!
+
+  "User who created this channel"
+  creatorUser: User!
+
+  "Channel creation date."
+  firstSeen: BigInt!
+
+  "Total number of TAGs published by Channel."
+  tagsPublished: BigInt!
+
+  "Total number of Tagging Records published by Channel."
+  taggingRecordsPublished: BigInt!
+
+  "Total lifetime Tagging Record interactions."
+  taggingRecordTxns: BigInt!
+
+  "Total lifetime count of tags applied in tagging records."
+  tagsApplied: BigInt!
+
+  "Total lifetime count of tags removed from tagging records."
+  tagsRemoved: BigInt!
+
+  "Total number of tags published by Channel added to Tagging Records"
+  publishedTagsAddedToTaggingRecords: BigInt!
+
+  "Total number of tags published by Channel removed from Tagging Records"
+  publishedTagsRemovedFromTaggingRecords: BigInt!
+
+  "Total revenue generated from tagging fees from tags published by Channel."
+  publishedTagsTaggingFeeRevenue: BigInt!
+
+  "Channel's real trading-fee earnings: its CHANNEL-role slice of TAG coin LP fees for coins of tags published through it. Distinct from publishedTagsTaggingFeeRevenue, which is tagging fees (protocol-only)."
+  channelEarningsEth: BigDecimal!
+
+  "Total number of tagging record operations fee-sponsored by this channel (operations whose ETS protocol fee, tagging plus target-data, was non-zero)"
+  taggingRecordsFeeSponsored: BigInt!
+
+  "Total ETS protocol tagging fees sponsored by this channel (wei; excludes target-data fees)"
+  totalTaggingFeesSponsoredWei: BigInt!
+
+  "Total ETS target-data fees paid from this channel's balance (wei)"
+  totalTargetDataFeesSponsoredWei: BigInt!
+
+  "Total ETS protocol fees paid from this channel's balance (wei): totalTaggingFeesSponsoredWei + totalTargetDataFeesSponsoredWei"
+  totalProtocolFeesSponsoredWei: BigInt!
+
+  "Channel-configurable attribution modes currently accepted by the policy plugin"
+  acceptedAttributionModes: [AttributionMode!]!
+
+  "Derived explorer-facing provenance tier"
+  provenanceTier: ProvenanceTier!
+
+  "Tagging records published by this Channel."
+  taggingRecords: [TaggingRecord!]! @derivedFrom(field: "channel")
+
+  "TAGs published by this Channel."
+  tags: [Tag!]! @derivedFrom(field: "channel")
+}
+
+type ChannelApiPolicy @entity {
+  "Channel address"
+  id: ID!
+
+  "Channel this policy snapshot belongs to"
+  channel: Channel!
+
+  "Current policy contract address for this channel"
+  policyAddress: String!
+
+  "Whether Channel API writes are enabled"
+  apiEnabled: Boolean!
+
+  "Currently accepted funding modes (DIRECT is always implicit)"
+  fundingModes: [FundingMode!]!
+
+  "Currently accepted attribution modes (implicit-self is a protocol carve-out, not a channel toggle)"
+  attributionModes: [AttributionMode!]!
+
+  "Configured authorized signers tracked from policy events"
+  signerCount: BigInt!
+
+  "Configured router submitters tracked from policy events"
+  routerSubmitterCount: BigInt!
+
+  "Max total fee per authorized request"
+  maxFeePerRequestWei: BigInt!
+
+  "Spend cap budget per rolling window"
+  spendCapPerWindowWei: BigInt!
+
+  "Rolling spend cap window length in seconds"
+  spendCapWindowSec: BigInt!
+
+  "Max records allowed per authorized request"
+  maxRecordsPerRequest: BigInt!
+
+  "Max tags allowed on any single record in a request"
+  maxTagsPerRecord: BigInt!
+
+  "Max aggregate tags allowed across a request"
+  maxTagsPerRequest: BigInt!
+
+  "Lifetime authorized requests observed for this channel"
+  lifetimeRequests: BigInt!
+
+  "Current policy revision"
+  currentPolicyRevision: BigInt!
+}
+
+type ChannelApiRequest @entity {
+  "Canonical request id (requestHash hex)"
+  id: ID!
+
+  "Request hash emitted by the policy plugin"
+  requestHash: Bytes!
+
+  "Transaction hash used for deterministic per-record joins"
+  txHash: Bytes!
+
+  "Channel targeted by this request"
+  channel: Channel!
+
+  "Resolved funding mode for this request"
+  fundingMode: FundingMode!
+
+  "Resolved attribution mode for this request"
+  attributionMode: AttributionMode!
+
+  "Top-level transaction sender"
+  gasSponsor: User!
+
+  "Channel contract that received the request and forwards the ETS protocol fee (Phase-1 simplification: always equal to the channel address)"
+  feeSponsor: User!
+
+  "Address recorded by the Channel API settlement router as the payer for this request, when a router context is present (typically the USDC payer in router-mode flows)."
+  settlementPayer: User
+
+  "Aggregate ETS protocol fee tracked for the request; for router-mode requests this mirrors the router's quoted total, otherwise it accumulates per-record tagging fees as TaggingRecordCreated/Updated events arrive plus each TargetDataFeeAccrued amount."
+  totalFeeWei: BigInt!
+
+  "ETS target-data fees accrued by this request's inputs (wei), summed from TargetDataFeeAccrued in every funding mode"
+  targetDataFeeWei: BigInt!
+
+  "How many tagging records this request produced or modified"
+  recordCount: BigInt!
+
+  "Block number where the request was observed"
+  blockNumber: BigInt!
+
+  "Best-effort finality state for explorer surfaces"
+  finalityStatus: FinalityStatus!
+
+  "Per-record operations that share this request txHash"
+  operations: [TaggingRecordOperation!]! @derivedFrom(field: "channelApiRequest")
+}
+
+type ChannelApiPolicySource @entity {
+  id: ID!
+  firstSeenBlock: BigInt!
+}
+
+type ChannelApiRequestLookup @entity {
+  id: ID!
+  request: ChannelApiRequest!
+}
+
+type ChannelApiRouterContext @entity {
+  "requestHash hex"
+  id: ID!
+  txHash: Bytes!
+  settlementPayer: User!
+  totalFeeWei: BigInt!
+}
+
+# Internal indexing cursor. ETS Core emits TargetDataFeeAccrued before the
+# input's TaggingRecordCreated/Updated and its TargetDataObserved, and carries
+# no record id, so the fee is held here (keyed by transaction hash) until the
+# input's record event takes it and its observation closes the window. Removed
+# when the observation is indexed; not a query surface.
+type PendingTargetDataFee @entity {
+  "Transaction hash"
+  id: Bytes!
+  amount: BigInt!
+  channel: Bytes!
+  tagger: Bytes!
+  feeSponsorUser: User!
+  logIndex: BigInt!
+  "Operation that took the fee; null until a record event of the same input arrives"
+  operation: Bytes
+}
+
+type ChannelApiTaggerEpoch @entity {
+  "tagger address"
+  id: ID!
+  taggerUser: User!
+  epoch: BigInt!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+}
+
+type Tagger @entity {
+  "Tagger address."
+  id: ID!
+
+  "Tagger creation date."
+  firstSeen: BigInt!
+
+  "Total number of Tagging Records created."
+  taggingRecordsCreated: BigInt!
+
+  "Total lifetime Tagging Record interactions."
+  taggingRecordTxns: BigInt!
+
+  "Total lifetime count of tags applied in tagging records."
+  tagsApplied: BigInt!
+
+  "Total lifetime count of tags removed from tagging records."
+  tagsRemoved: BigInt!
+
+  "Total lifetime tagging fees paid."
+  feesPaid: BigInt!
+    @deprecated(reason: "Legacy metric; attributed to credited tagger and inaccurate for sponsored flows.")
+
+  "Tags applied by this Tagger"
+  tags: [Tag!]!
+
+  "Tagging records created by this Tagger."
+  taggingRecords: [TaggingRecord!]! @derivedFrom(field: "tagger")
+}
+
+type Creator @entity {
+  "Address of Creator"
+  id: ID!
+
+  "Creator creation date."
+  firstSeen: BigInt!
+
+  "Total number of TAGs created."
+  tagsCreated: BigInt!
+
+  "Total number of tags created added to Tagging Records."
+  createdTagsAddedToTaggingRecords: BigInt!
+
+  "Total number of tags created removed from Tagging Records."
+  createdTagsRemovedFromTaggingRecords: BigInt!
+
+  "Total revenue generated from tagging fees from tags created by Creator."
+  createdTagsTaggingFeeRevenue: BigInt!
+
+  "TAGs created by this Creator."
+  tags: [Tag!]! @derivedFrom(field: "creator")
+}
+
+type Release @entity {
+  id: ID!
+  #Contract Versions
+  ets: String!
+  etsVersion: BigInt!
+  etsVersionDate: BigInt!
+
+  etsAccessControls: String!
+  etsAccessControlsVersion: BigInt!
+  etsAccessControlsVersionDate: BigInt!
+
+  etsToken: String!
+  etsTokenVersion: BigInt!
+  etsTokenVersionDate: BigInt!
+
+  etsTarget: String!
+  etsTargetVersion: BigInt!
+  etsTargetVersionDate: BigInt!
+
+  "WETH address on this chain (for determining V4 currency ordering)"
+  weth: String!
+}
+
+type GlobalSettings @entity {
+  id: ID!
+
+  # Tags
+  tagMinStringLength: BigInt!
+  tagMaxStringLength: BigInt!
+
+  # Tagging
+  taggingFee: BigInt!
+
+  "Per-input fee (wei) for a raw input carrying a non-empty target-data envelope (TargetDataFeeSet)"
+  targetDataFee: BigInt!
+}
+
+# Aggregated metrics for a TAG coin's trading activity
+type TagCoinMetrics @entity {
+  "Coin address as ID"
+  id: ID!
+
+  "TAG coin reference"
+  coin: Tag!
+
+  # Price Metrics
+  "Current price in ETH (derived from last trade sqrtPriceX96)"
+  currentPriceEth: BigDecimal!
+
+  "Price 24 hours ago"
+  price24hAgo: BigDecimal
+
+  "Price 7 days ago"
+  price7dAgo: BigDecimal
+
+  # Volume Metrics
+  "Total volume in ETH (all time)"
+  volumeTotalEth: BigDecimal!
+
+  "Volume in last 24 hours"
+  volume24hEth: BigDecimal!
+
+  "Volume in last 7 days"
+  volume7dEth: BigDecimal!
+
+  # Trade Metrics
+  "Total number of trades"
+  tradeCount: BigInt!
+
+  "Total number of buys"
+  buyCount: BigInt!
+
+  "Total number of sells"
+  sellCount: BigInt!
+
+  "Number of trades in last 24h"
+  trades24h: BigInt!
+
+  # Liquidity Metrics
+  "Total TAG coins in circulation"
+  totalSupply: BigDecimal!
+
+  "Number of unique holders"
+  holderCount: BigInt!
+
+  "Current liquidity in ETH"
+  liquidityEth: BigDecimal!
+
+  # Market Cap
+  "Market cap in ETH (currentPrice × totalSupply)"
+  marketCapEth: BigDecimal!
+
+  # Timestamp Tracking
+  "Last time metrics were updated"
+  lastUpdated: BigInt!
+
+  "Timestamp of first trade"
+  firstTradeAt: BigInt
+
+  "Timestamp of most recent trade"
+  lastTradeAt: BigInt
+}
+
+# Holder of TAG coin tokens
+type TagCoinHolder @entity {
+  "Composite ID: coinAddress-holderAddress"
+  id: ID!
+
+  "TAG coin being held"
+  coin: Tag!
+
+  "Holder wallet address"
+  holder: Bytes!
+
+  "Current balance of TAG coins"
+  balance: BigDecimal!
+
+  "Timestamp when holder first acquired coins"
+  firstAcquired: BigInt!
+
+  "Timestamp of last balance change"
+  lastUpdated: BigInt!
+}

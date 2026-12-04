@@ -1,0 +1,28 @@
+{
+  "content": {
+    "id": "ets-1762478109625",
+    "voice": "etsxyz",
+    "platform": "twitter",
+    "content": "What's built in silence echoes loudest.",
+    "status": "draft",
+    "createdAt": "2025-11-07T01:15:09.625Z",
+    "metadata": {
+      "generator": "voice-etsxyz",
+      "signalType": "github",
+      "significance": 6
+    }
+  },
+  "signal": {
+    "type": "github",
+    "subtype": "commit",
+    "timestamp": "2025-11-07T01:05:15.000Z",
+    "data": {
+      "hash": "922fbc9",
+      "message": "feat(explorer): Build TAG Explorer UI with tokenomics dashboard (#544)",
+      "author": "mpaler"
+    },
+    "significance": 4,
+    "processed": false
+  },
+  "priority": 10
+}

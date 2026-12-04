@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Activity - ETScan</title>
+<link rel="canonical" href="https://sepolia.scan.ets.xyz/activity">
+<link rel="alternate" type="application/json" href="https://sepolia.scan.ets.xyz/activity.json" title="Tagging records as JSON">
+<link rel="alternate" type="application/atom+xml" href="https://sepolia.scan.ets.xyz/activity.atom" title="Tagging records as Atom">
+<link rel="stylesheet" href="../restack.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<p><a href="https://sepolia.scan.ets.xyz/"><b>ETScan</b></a>: Ethereum Tag Service explorer, Base Sepolia</p>
+<nav aria-label="Primary">
+<a href="https://sepolia.scan.ets.xyz/">Home</a> |
+<a href="https://sepolia.scan.ets.xyz/activity" aria-current="page">Activity</a> |
+<a href="https://sepolia.scan.ets.xyz/targets">Targets</a> |
+<a href="https://sepolia.scan.ets.xyz/tags">Tags</a> |
+<a href="https://sepolia.scan.ets.xyz/channels">Channels</a> |
+<a href="https://sepolia.scan.ets.xyz/users">Users</a> |
+<a href="https://sepolia.scan.ets.xyz/docs/concepts">Concepts</a>
+</nav>
+<search>
+<form action="https://sepolia.scan.ets.xyz/search" method="get">
+<label for="q">Search</label>
+<input id="q" name="q" type="search" required>
+<button type="submit">Search</button>
+</form>
+</search>
+</header>
+<main>
+<h1>Activity</h1>
+<p>Each row is one tagging record: who tagged which target, with which tags, through which channel. Newest first by creation time. Times are UTC. Highlighted tags are tokenized.</p>
+<p>View: <a href="https://sepolia.scan.ets.xyz/activity" aria-current="page">Table</a> | <a href="https://sepolia.scan.ets.xyz/activity.json">JSON</a> | <a href="https://sepolia.scan.ets.xyz/activity/graphql">GraphQL</a> | <a href="https://sepolia.scan.ets.xyz/activity.atom">Atom</a></p>
+<details>
+<summary>What the columns mean</summary>
+<dl>
+<dt>Record</dt><dd>One tagging record. The id opens its full history.</dd>
+<dt>Type</dt><dd>The record type set by the tagger or channel, such as bookmark. When the record&#39;s latest operation is a Remove, the cell adds it with its transaction; the record persists.</dd>
+<dt>Target</dt><dd>What was tagged: the target-data title ETScan selected, else the URI. Selection: strongest attribution, then newest block, then highest log index. No observation is canonical truth.</dd>
+<dt>Tags</dt><dd>The tags the record holds after its latest operation, none when a Remove left no tag. Highlighted tags are tokenized.</dd>
+<dt>Tagger</dt><dd>The address that tagged.</dd>
+<dt>Channel</dt><dd>The channel that facilitated the record: its name, else its address.</dd>
+<dt>Created (UTC)</dt><dd>Block time of the transaction that created the record.</dd>
+<dt>Cost</dt><dd>Gas plus ETS protocol fees: gasCostWei + totalFeeWei, summed in wei and shown in ETH.</dd>
+</dl>
+</details>
+<table class="records">
+<caption>Tagging records, newest first</caption>
+<thead>
+<tr><th scope="col">Record</th><th scope="col">Type</th><th scope="col">Target</th><th scope="col">Tags</th><th scope="col">Tagger</th><th scope="col">Channel</th><th scope="col">Created (UTC)</th><th scope="col">Cost</th></tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row"><a href="https://sepolia.scan.ets.xyz/records/105783048816165989349650985908499270882209180731067433736131166147098684484824" translate="no"><data value="105783048816165989349650985908499270882209180731067433736131166147098684484824">105783…4824</data></a></th>
+<td><bdi dir="auto">discovery</bdi></td>
+<td><a href="https://sepolia.scan.ets.xyz/targets/37816146186348659271658243586460474658812272432747562901361181958270261027957"><bdi dir="auto" translate="no">https:/<wbr>/<wbr>warpcast.com/<wbr>~/<wbr>conversations/<wbr>0x6ed1a2df1c555993527f2689dd83632b3dacbdb3</bdi></a><br>
+<button type="button" popovertarget="t-37816146186348659271658243586460474658812272432747562901361181958270261027957">details</button>
+<div popover id="t-37816146186348659271658243586460474658812272432747562901361181958270261027957">
+<dl>
+<dt>URI</dt><dd><a href="https://warpcast.com/~/conversations/0x6ed1a2df1c555993527f2689dd83632b3dacbdb3" rel="external nofollow" translate="no"><bdi dir="auto">https:/<wbr>/<wbr>warpcast.com/<wbr>~/<wbr>conversations/<wbr>0x6ed1a2df1c555993527f2689dd83632b3dacbdb3</bdi></a></dd>
+<dt>Target data observations</dt><dd>0</dd>
+</dl>
+<p><a href="https://sepolia.scan.ets.xyz/targets/37816146186348659271658243586460474658812272432747562901361181958270261027957">Open target page</a></p>
+<button type="button" popovertarget="t-37816146186348659271658243586460474658812272432747562901361181958270261027957" popovertargetaction="hide">Close</button>
+</div></td>
+<td><a href="https://sepolia.scan.ets.xyz/tags/16" translate="no"><bdi dir="auto">#Farcaster</bdi></a>, <a href="https://sepolia.scan.ets.xyz/tags/17" translate="no"><bdi dir="auto">#clawcaster</bdi></a>, <a href="https://sepolia.scan.ets.xyz/tags/18" translate="no"><bdi dir="auto">#crypto</bdi></a></td>
+<td><a href="https://sepolia.scan.ets.xyz/users/0x4b97e24aa6a9ed5277855ff9ec7f919de88e4506"><code translate="no"><data value="0x4b97e24aa6a9ed5277855ff9ec7f919de88e4506">0x4b97…4506</data></code></a></td>
+<td><a href="https://sepolia.scan.ets.xyz/channels/0xfbe66d895ce170f96ab0eb859d374f0b2eaac322" translate="no"><bdi dir="auto">Tagcaster</bdi></a></td>
+<td><time datetime="2026-12-01T02:05:03Z">2026-12-01 02:05</time></td>
+<td><data value="304200276000000">0.0003 ETH</data></td>
+</tr>
+<tr>
+<th scope="row"><a href="https://sepolia.scan.ets.xyz/records/112350512637115052091117779027160007350103000920032190719058027225855000485447" translate="no"><data value="112350512637115052091117779027160007350103000920032190719058027225855000485447">112350…5447</data></a></th>
+<td><bdi dir="auto">discovery</bdi></td>
+<td><a href="https://sepolia.scan.ets.xyz/targets/65894549820447578023325079360251136688758328629303591381140450412281645811348"><bdi dir="auto" translate="no">https:/<wbr>/<wbr>warpcast.com/<wbr>~/<wbr>conversations/<wbr>0xc3821f269e00e2a5b61b86b37217b9a86d09b85e</bdi></a><br>
+<button type="button" popovertarget="t-65894549820447578023325079360251136688758328629303591381140450412281645811348">details</button>
+<div popover id="t-65894549820447578023325079360251136688758328629303591381140450412281645811348">
+<dl>
+<dt>URI</dt><dd><a href="https://warpcast.com/~/conversations/0xc3821f269e00e2a5b61b86b37217b9a86d09b85e" rel="external nofollow" translate="no"><bdi dir="auto">https:/<wbr>/<wbr>warpcast.com/<wbr>~/<wbr>conversations/<wbr>0xc3821f269e00e2a5b61b86b37217b9a86d09b85e</bdi></a></dd>
+<dt>Target data observations</dt><dd>0</dd>
+</dl>
+<p><a href="https://sepolia.scan.ets.xyz/targets/65894549820447578023325079360251136688758328629303591381140450412281645811348">Open target page</a></p>
+<button type="button" popovertarget="t-65894549820447578023325079360251136688758328629303591381140450412281645811348" popovertargetaction="hide">Close</button>
+</div></td>
+<td><a href="https://sepolia.scan.ets.xyz/tags/341" translate="no"><bdi dir="auto">#pichi</bdi></a></td>
+<td><a href="https://sepolia.scan.ets.xyz/users/0x63e978d2108fbff1d4bff7025c478b0d7ba4ff8c"><code translate="no"><data value="0x63e978d2108fbff1d4bff7025c478b0d7ba4ff8c">0x63e9…ff8c</data></code></a></td>
+<td><a href="https://sepolia.scan.ets.xyz/channels/0xfbe66d895ce170f96ab0eb859d374f0b2eaac322" translate="no"><bdi dir="auto">Tagcaster</bdi></a></td>
+<td><time datetime="2026-12-01T01:33:04Z">2026-12-01 01:33</time></td>
+<td><data value="103397836000000">0.0001 ETH</data></td>
+</tr>
+<tr>
+<th scope="row"><a href="https://sepolia.scan.ets.xyz/records/73200128112569625266388034966181341856781513596899276928198713996781339284072" translate="no"><data value="73200128112569625266388034966181341856781513596899276928198713996781339284072">732001…4072</data></a></th>
+<td><bdi dir="auto">discovery</bdi></td>
+<td><a href="https://sepolia.scan.ets.xyz/targets/115000769408601920296011579059323106641619571007249752392602415516400445813826"><bdi dir="auto" translate="no">https:/<wbr>/<wbr>warpcast.com/<wbr>~/<wbr>conversations/<wbr>0x698d1fd2a5fbfbe9751744f9c948c9e1a7792a9e</bdi></a><br>
+<button type="button" popovertarget="t-115000769408601920296011579059323106641619571007249752392602415516400445813826">details</button>
+<div popover id="t-115000769408601920296011579059323106641619571007249752392602415516400445813826">
+<dl>
+<dt>URI</dt><dd><a href="https://warpcast.com/~/conversations/0x698d1fd2a5fbfbe9751744f9c948c9e1a7792a9e" rel="external nofollow" translate="no"><bdi dir="auto">https:/<wbr>/<wbr>warpcast.com/<wbr>~/<wbr>conversations/<wbr>0x698d1fd2a5fbfbe9751744f9c948c9e1a7792a9e</bdi></a></dd>
+<dt>Target data observations</dt><dd>0</dd>
+</dl>
+<p><a href="https://sepolia.scan.ets.xyz/targets/115000769408601920296011579059323106641619571007249752392602415516400445813826">Open target page</a></p>
+<button type="button" popovertarget="t-115000769408601920296011579059323106641619571007249752392602415516400445813826" popovertargetaction="hide">Close</button>
+</div></td>
+<td><a href="https://sepolia.scan.ets.xyz/tags/183" translate="no"><bdi dir="auto">#photography</bdi></a>, <a href="https://sepolia.scan.ets.xyz/tags/184" translate="no"><bdi dir="auto">#NYC</bdi></a>, <a href="https://sepolia.scan.ets.xyz/tags/186" translate="no"><bdi dir="auto">#manhattan</bdi></a>, <a href="https://sepolia.scan.ets.xyz/tags/351" translate="no"><bdi dir="auto">#tree</bdi></a>, <a href="https://sepolia.scan.ets.xyz/tags/51" translate="no"><bdi dir="auto">#nature</bdi></a></td>
+<td><a href="https://sepolia.scan.ets.xyz/users/0x2aa565264daf54a96e2358c093d1c1efb9b88557"><code translate="no"><data value="0x2aa565264daf54a96e2358c093d1c1efb9b88557">0x2aa5…8557</data></code></a></td>
+<td><a href="https://sepolia.scan.ets.xyz/channels/0xfbe66d895ce170f96ab0eb859d374f0b2eaac322" translate="no"><bdi dir="auto">Tagcaster</bdi></a></td>
+<td><time datetime="2026-12-01T01:06:27Z">2026-12-01 01:06</time></td>
+<td><data value="506188532000000">0.00051 ETH</data></td>
+</tr>
+<tr>
+<th scope="row"><a href="https://sepolia.scan.ets.xyz/records/64501093694626492500904843097119979916007090616219095520095324536209822539082" translate="no"><data value="64501093694626492500904843097119979916007090616219095520095324536209822539082">645010…9082</data></a></th>
+<td><bdi dir="auto">discovery</bdi></td>
+<td><a href="https://sepolia.scan.ets.xyz/targets/76046099555540509675579692586403680430167461287710205366053520075154456276670"><bdi dir="auto" translate="no">https:/<wbr>/<wbr>warpcast.com/<wbr>~/<wbr>conversations/<wbr>0x34ffcbfe285b66b963f6afaddcfea54b01ed44fc</bdi></a><br>
+<button type="button" popovertarget="t-76046099555540509675579692586403680430167461287710205366053520075154456276670">details</button>
+<div popover id="t-76046099555540509675579692586403680430167461287710205366053520075154456276670">
+<dl>
+<dt>URI</dt><dd><a href="https://warpcast.com/~/conversations/0x34ffcbfe285b66b963f6afaddcfea54b01ed44fc" rel="external nofollow" translate="no"><bdi dir="auto">https:/<wbr>/<wbr>warpcast.com/<wbr>~/<wbr>conversations/<wbr>0x34ffcbfe285b66b963f6afaddcfea54b01ed44fc</bdi></a></dd>
+<dt>Target data observations</dt><dd>0</dd>
+</dl>
+<p><a href="https://sepolia.scan.ets.xyz/targets/76046099555540509675579692586403680430167461287710205366053520075154456276670">Open target page</a></p>
+<button type="button" popovertarget="t-76046099555540509675579692586403680430167461287710205366053520075154456276670" popovertargetaction="hide">Close</button>
+</div></td>
+<td><a href="https://sepolia.scan.ets.xyz/tags/16" translate="no"><bdi dir="auto">#Farcaster</bdi></a>, <a href="https://sepolia.scan.ets.xyz/tags/17" translate="no"><bdi dir="auto">#clawcaster</bdi></a></td>
+<td><a href="https://sepolia.scan.ets.xyz/users/0x4b97e24aa6a9ed5277855ff9ec7f919de88e4506"><code translate="no"><data value="0x4b97e24aa6a9ed5277855ff9ec7f919de88e4506">0x4b97…4506</data></code></a></td>
+<td><a href="https://sepolia.scan.ets.xyz/channels/0xfbe66d895ce170f96ab0eb859d374f0b2eaac322" translate="no"><bdi dir="auto">Tagcaster</bdi></a></td>
+<td><time datetime="2026-12-01T01:05:04Z">2026-12-01 01:05</time></td>
+<td><data value="203823680000000">0.0002 ETH</data></td>
+</tr>
+</tbody>
+</table>
+<nav aria-label="Pages">
+<a href="https://sepolia.scan.ets.xyz/activity?before=1796064677:87535031723947201005314681736148100309541130038907592705481642894819292400341" rel="next">Next 50</a>
+</nav>
+</main>
+<footer>
+<h2>Network</h2>
+<dl>
+<dt>Network</dt><dd>Base Sepolia</dd>
+<dt>Chain id</dt><dd>84532</dd>
+<dt>Contracts</dt>
+<dd><code translate="no">accessControls</code> <a href="https://sepolia.basescan.org/address/0x26f4b4767e924da5c799afbc3745391e49634e9e" rel="external"><code translate="no">0x26f4b4767e924da5c799afbc3745391e49634e9e</code></a></dd>
+<dd><code translate="no">target</code> <a href="https://sepolia.basescan.org/address/0x0f49a17a4efadb827d31f6e6c6c6b6c9c6c537be" rel="external"><code translate="no">0x0f49a17a4efadb827d31f6e6c6c6b6c9c6c537be</code></a></dd>
+<dd><code translate="no">token</code> <a href="https://sepolia.basescan.org/address/0x77616c90ac24ef6177539d00a8169d596793f6ed" rel="external"><code translate="no">0x77616c90ac24ef6177539d00a8169d596793f6ed</code></a></dd>
+<dd><code translate="no">core</code> <a href="https://sepolia.basescan.org/address/0x9200b9bf715892ad2761d7e932b29e6f0940b78b" rel="external"><code translate="no">0x9200b9bf715892ad2761d7e932b29e6f0940b78b</code></a></dd>
+<dd><code translate="no">channelApiPolicy</code> <a href="https://sepolia.basescan.org/address/0xac23a4a7340cee9e30e6b05023097b0ffebcaae9" rel="external"><code translate="no">0xac23a4a7340cee9e30e6b05023097b0ffebcaae9</code></a></dd>
+<dd><code translate="no">channelFactory</code> <a href="https://sepolia.basescan.org/address/0x9e4ed13e31cdbf45886ec52308aa013367ba34b6" rel="external"><code translate="no">0x9e4ed13e31cdbf45886ec52308aa013367ba34b6</code></a></dd>
+<dd><code translate="no">channelApiSettlementRouter</code> <a href="https://sepolia.basescan.org/address/0x2baea32c90f53bc4d71c481b5347ea5934abf2ee" rel="external"><code translate="no">0x2baea32c90f53bc4d71c481b5347ea5934abf2ee</code></a></dd>
+<dt>Subgraph</dt><dd><code translate="no">https:/<wbr>/<wbr>gateway.thegraph.com/<wbr>api/<wbr>deployments/<wbr>id/<wbr>QmVzYYJzDsEt9oBT<wbr>LirapZrkYX5HY6SZ<wbr>ZNtQ2xP5wik5UF</code>, deployment <code translate="no">QmVzYYJzDsEt9oBT<wbr>LirapZrkYX5HY6SZ<wbr>ZNtQ2xP5wik5UF</code></dd>
+<dd>The endpoint needs an API key from The Graph.</dd>
+<dt>Indexed to</dt><dd>block 65844501 at <time datetime="2026-12-01T02:06:09Z">2026-12-01 02:06 UTC</time></dd>
+</dl>
+<p><a href="https://sepolia.scan.ets.xyz/about">About ETScan</a> · <a href="https://ets.xyz">ets.xyz</a></p>
+</footer>
+</body>
+</html>

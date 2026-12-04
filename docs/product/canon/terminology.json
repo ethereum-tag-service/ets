@@ -1,0 +1,8 @@
+{
+  "status": "placeholder",
+  "purpose": "Define canonical terminology for ETS",
+  "rules": [
+    "Prefer 'channel' over 'relayer'",
+    "Avoid deprecated terms"
+  ]
+}

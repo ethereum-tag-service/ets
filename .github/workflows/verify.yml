@@ -1,0 +1,448 @@
+# Reusable workflow for code verification, triggered by pull requests or manually
+#
+# Jobs sequence:
+# 1. Detect Changes: Identifies which areas of the codebase changed
+# 2. Lint: Code style and quality checks (only changed files)
+# 3. Build: Package compilation and validation
+# 4. Test: Triggers solidity-screener.yml for smart contract validation (if contracts changed)
+# 5. GraphQL Consumers: Validates every subgraph query in the repo against apps/data-api/schema.graphql
+#
+# Note: Each job requires proper PNPM setup to access the package manager
+name: Verify
+on:
+  workflow_call:
+    inputs:
+      run_data_api_performance:
+        description: "Run data-api performance coverage job (non-blocking)"
+        required: false
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      run_data_api_performance:
+        description: "Run data-api performance coverage job (non-blocking)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    # paths-filter lists a PR's changed files through the API.
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      channel_api: ${{ steps.filter.outputs.channel_api }}
+      contracts: ${{ steps.filter.outputs.contracts }}
+      data_api: ${{ steps.filter.outputs.data_api }}
+      data_api_contracts: ${{ steps.filter.outputs.data_api_contracts }}
+      graphql_consumers: ${{ steps.filter.outputs.graphql_consumers }}
+      stack: ${{ steps.filter.outputs.stack }}
+      workflows: ${{ steps.filter.outputs.workflows }}
+      # Note: Additional filters defined below for future conditional jobs
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Required for paths-filter comparison
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            channel_api:
+              - 'apps/channel-api/**'
+              - 'packages/channel-api-types/**'
+            contracts:
+              - 'packages/contracts/**'
+            frontend:
+              - 'apps/app/**'
+              - 'apps/explorer/**'
+              - 'apps/site/**'
+            config:
+              - 'packages/config/**'
+              - 'turbo.json'
+              - 'pnpm-workspace.yaml'
+            data_api:
+              - 'apps/data-api/**'
+            data_api_contracts:
+              - 'packages/contracts/contracts/**'
+              - 'packages/contracts/artifacts/**'
+              - 'packages/contracts/dist/**'
+              - 'packages/contracts/external-bytecode/**'
+              - 'packages/contracts/src/abi-data/**'
+              - 'packages/contracts/ignition/deployments/**'
+              - 'packages/contracts/src/deployments.ts'
+            # The subgraph schema and every place a query to it can live
+            # (scripts/graphql/check-consumer-queries.mjs scans all tracked JS/TS).
+            graphql_consumers:
+              - 'apps/**'
+              - 'packages/**'
+              - 'examples/**'
+              - 'scripts/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+            stack:
+              - 'scripts/stack/**'
+              - 'scripts/e2e/path-a-fresh-stack-e2e.sh'
+            workflows:
+              - '.github/workflows/**'
+
+  lint:
+    name: Lint
+    needs: detect-changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history needed for --changed
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint repo
+        run: pnpm lint:repo
+
+      - name: Lint changed files
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: |
+          # Run biome and capture both output and exit code
+          set +e
+          output=$(pnpm biome check --changed --since="origin/$BASE_REF" 2>&1)
+          exit_code=$?
+          set -e
+
+          echo "$output"
+
+          # Only skip if biome explicitly reports no files to process
+          # Be strict: must be exact match to avoid masking real errors
+          if [[ $exit_code -eq 0 ]]; then
+            echo "Lint passed"
+            exit 0
+          elif echo "$output" | grep -qE "^Checked 0 files in|No files were processed"; then
+            echo "No changed files to lint - skipping"
+            exit 0
+          else
+            echo "Lint check failed with exit code: $exit_code"
+            exit $exit_code
+          fi
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - name: Restore Turbo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ github.ref }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-${{ github.ref }}-
+            ${{ runner.os }}-turbo-
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm turbo run build --filter='@ethereum-tag-service/site' --filter='@ethereum-tag-service/brand' --env-mode=loose
+        env:
+          NETWORK: arbitrumSepolia
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+
+      - name: Check for unused files, dependencies, and exports
+        run: pnpm knip --production
+
+  # Every GraphQL document a consumer sends must validate against the API
+  # schema generated from apps/data-api/schema.graphql, so a PR that removes a
+  # field or enum value still in use fails here. Procedure for schema changes:
+  # docs/deployment/DEPLOYMENT-GUIDE.md, "Subgraph Schema Changes".
+  graphql-consumers:
+    name: GraphQL Consumers
+    needs: detect-changes
+    if: >-
+      ${{
+        needs.detect-changes.outputs.graphql_consumers == 'true' ||
+        needs.detect-changes.outputs.workflows == 'true'
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # The changelog check compares with the pull request's base commit
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test the consumer check's placeholder rules
+        run: pnpm check:graphql:test
+
+      - name: Validate consumer queries against the subgraph schema
+        run: pnpm check:graphql
+
+      # Every published subgraph version needs an entry in
+      # apps/data-api/CHANGELOG.md; the version label is apps/data-api/src/version.ts.
+      # The check covers that entries exist and have the required lines and
+      # sections, not what they say.
+      - name: Test the subgraph changelog check
+        run: pnpm check:subgraph-changelog:test
+
+      - name: Check the subgraph changelog has an entry for the published version
+        run: pnpm check:subgraph-changelog
+
+      # A pull request that changes what the subgraph serves (schema, mappings,
+      # entities, utils, the manifest template, generate-yaml.ts or a contract
+      # ABI in packages/contracts/src/abi-data) must change
+      # apps/data-api/CHANGELOG.md, and the changelog must hold an entry for
+      # the next version. A base commit that cannot be compared fails the step.
+      - name: Require a next-version changelog entry when the subgraph changes
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: pnpm check:subgraph-changelog --base "$BASE_SHA"
+
+  stack-tests:
+    name: Stack Regression Tests
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.stack == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run stack regression suites
+        run: |
+          bash scripts/stack/tests/fresh-guard.test.sh
+          bash scripts/stack/tests/path-a-fresh.test.sh
+          bash scripts/stack/tests/service-failures.test.sh
+
+  test:
+    name: Smart Contracts
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.contracts == 'true' }}
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/solidity-screener.yml
+    secrets: inherit
+
+  channel-api-tests:
+    name: Channel API Tests
+    needs: detect-changes
+    if: >-
+      ${{
+        needs.detect-changes.outputs.channel_api == 'true' ||
+        needs.detect-changes.outputs.workflows == 'true'
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: channel_api_test
+          POSTGRES_USER: channel_api
+          POSTGRES_PASSWORD: channel_api
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U channel_api -d channel_api_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Workspace deps consumed by channel-api at runtime ship their dist/ from
+      # `tsup`/`tsc` bundling. Tests fail with ERR_MODULE_NOT_FOUND on
+      # `@ethereum-tag-service/contracts/dist/abis.js` (and similarly for
+      # channel-api-types) without this build step. Mirrors the same fix
+      # already applied in solidity-screener.yml.
+      - name: Build workspace dependencies
+        run: |
+          pnpm --filter @ethereum-tag-service/contracts compile
+          pnpm --filter @ethereum-tag-service/contracts build
+          pnpm --filter @ethereum-tag-service/channel-api-types build
+
+      - name: Run channel-api package tests
+        run: pnpm --filter @ethereum-tag-service/channel-api test
+        env:
+          CHANNEL_API_TEST_POSTGRES_URL: postgresql://channel_api:channel_api@127.0.0.1:5432/channel_api_test
+
+      - name: Run AgentCash discovery validator
+        run: pnpm --filter @ethereum-tag-service/channel-api discovery:check
+
+  data-api-tests:
+    name: Data API Tests
+    needs: detect-changes
+    if: >-
+      ${{
+        needs.detect-changes.outputs.data_api == 'true' ||
+        needs.detect-changes.outputs.data_api_contracts == 'true' ||
+        needs.detect-changes.outputs.workflows == 'true'
+      }}
+    # Pin to 22.04: Matchstick binary requires libpq and doesn't support ubuntu 24.04
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Install PostgreSQL client (required by Matchstick)
+        run: sudo apt-get update && sudo apt-get install -y postgresql
+
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Local reproduction (from repo root):
+      # pnpm --filter @ethereum-tag-service/data-api generate-yaml:local
+      # pnpm --filter @ethereum-tag-service/data-api codegen
+      # pnpm --filter @ethereum-tag-service/data-api build
+      # pnpm --filter @ethereum-tag-service/data-api exec graph test --recompile --coverage
+      # pnpm --filter @ethereum-tag-service/data-api test:graph-node
+      - name: Run data-api CI suite
+        run: bash apps/data-api/scripts/ci-data-api-tests.sh
+        env:
+          ARTIFACT_DIR: apps/data-api/tests/.ci-artifacts
+
+      - name: Upload data-api failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-api-ci-artifacts-${{ github.run_id }}
+          path: apps/data-api/tests/.ci-artifacts
+          if-no-files-found: warn
+
+  data-api-performance:
+    name: Data API Performance (Non-Blocking)
+    needs: detect-changes
+    if: >-
+      ${{
+        (needs.detect-changes.outputs.data_api == 'true' ||
+        needs.detect-changes.outputs.data_api_contracts == 'true' ||
+        needs.detect-changes.outputs.workflows == 'true') &&
+        (inputs.run_data_api_performance == true || inputs.run_data_api_performance == 'true')
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run data-api performance coverage
+        run: bash apps/data-api/scripts/ci-data-api-tests.sh
+        env:
+          ARTIFACT_DIR: apps/data-api/tests/.ci-artifacts
+          MATCHSTICK_FLAGS: --recompile --coverage --docker
+          RUN_GRAPH_NODE: "false"
+
+      - name: Upload data-api performance artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-api-performance-artifacts-${{ github.run_id }}
+          path: apps/data-api/tests/.ci-artifacts
+          if-no-files-found: warn

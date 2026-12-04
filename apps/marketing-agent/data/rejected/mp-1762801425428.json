@@ -1,0 +1,14 @@
+{
+  "id": "mp-1762801425428",
+  "voice": "mikepaler",
+  "platform": "farcaster",
+  "content": "Just pushed a new feat: our marketing-agent now dances with Farcaster in a way you've never seen. Interactive publishing is no longer a dream. #MARKETING-001",
+  "status": "rejected",
+  "createdAt": "2025-11-10T19:03:45.428Z",
+  "metadata": {
+    "generator": "voice-mikepaler",
+    "signalType": "github",
+    "significance": 4,
+    "llmGenerated": true
+  }
+}

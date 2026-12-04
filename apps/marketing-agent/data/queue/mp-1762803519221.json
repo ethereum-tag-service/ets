@@ -1,0 +1,29 @@
+{
+  "content": {
+    "id": "mp-1762803519221",
+    "voice": "mikepaler",
+    "platform": "farcaster",
+    "content": "Just patched the temporal-processor. Events now unfold in real-time, like they should. As for Explorer UI - trading's on the horizon. Meanwhile, #smoketest16 trends, proving even test tags carry weight in the ether. In a world of tags, value is where we agree to find it.",
+    "status": "draft",
+    "createdAt": "2025-11-10T19:38:39.221Z",
+    "metadata": {
+      "generator": "voice-mikepaler",
+      "signalType": "github",
+      "significance": 7,
+      "llmGenerated": true
+    }
+  },
+  "signal": {
+    "type": "github",
+    "subtype": "commit",
+    "timestamp": "2025-11-10T00:18:51.000Z",
+    "data": {
+      "hash": "da88cb2",
+      "message": "feat(marketing-agent): Interactive publishing workflow with Farcaster defaults (#MARKETING-001)",
+      "author": "mpaler"
+    },
+    "significance": 4,
+    "processed": false
+  },
+  "priority": 9
+}
