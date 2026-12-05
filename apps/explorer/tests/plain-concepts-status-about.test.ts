@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { GET as aboutGET, POST as aboutPOST } from "@/app/about/route";
 import { GET as termGET } from "@/app/docs/concepts/[term]/route";
 import { GET as conceptsGET } from "@/app/docs/concepts/route";
@@ -6,10 +8,10 @@ import { GET as statusGET, POST as statusPOST } from "@/app/internal/status/rout
 import { type TermSlug, listTerms } from "@/lib/copy";
 import { SELECTION_POLICY_COPY } from "@/lib/observations";
 import { ENTITY_ROUTES, listPath } from "@/lib/plain/about";
-import { TERM_SCOPES, type TermScope } from "@/lib/plain/concepts";
+import { CONSUMER_POLICIES, TERM_SCOPES, type TermScope } from "@/lib/plain/concepts";
 import { ERROR_STATUS } from "@/lib/plain/errors";
 import { endpointText, escapeHtml, fullId, uriText } from "@/lib/plain/html";
-import { FEEDBACK_URL, scanUrl } from "@/lib/plain/http";
+import { FEEDBACK_URL, SOURCE_REPO, scanUrl } from "@/lib/plain/http";
 import { channelLink, rowHeader, tagLink, userLink } from "@/lib/plain/links";
 import { PAGE_SIZE, pageNav } from "@/lib/plain/list";
 import type { IndexedMeta } from "@/lib/plain/meta";
@@ -29,6 +31,9 @@ vi.mock("@/lib/status", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/status")>()),
   ...statusReads,
 }));
+
+/** The repository root: every repo path a page links must exist under it. */
+const REPO_ROOT = resolve(__dirname, "../../..");
 
 const NOW = 1795903318;
 const DEPLOYMENT = "QmVzYYJzDsEt9oBTLirapZrkYX5HY6SZZNtQ2xP5wik5UF";
@@ -132,8 +137,18 @@ describe("GET /docs/concepts", () => {
     expect(policies).toContain(
       `<dt id="observation-selection">Observation selection</dt><dd>${escapeHtml(SELECTION_POLICY_COPY)}</dd>`,
     );
-    expect(policies).toContain('<code translate="no">apps/explorer/lib/observations.ts</code>');
-    expect(html.slice(0, html.indexOf("<footer>"))).not.toContain("github.com");
+    // Each policy source is its title, then the repo path as a link to the file on GitHub (ets-tnk3).
+    expect(policies).toContain(
+      `<dd>Source: Tagscan observation selection: <a href="${SOURCE_REPO}/blob/main/apps/explorer/lib/observations.ts" rel="external"><code translate="no">apps/<wbr>explorer/<wbr>lib/<wbr>observations.ts</code></a>; Autonomous target data spec, §11.3: <a href="${SOURCE_REPO}/blob/main/docs/architecture/AUTONOMOUS-TARGET-DATA-SPEC.md" rel="external"><code translate="no">docs/<wbr>architecture/<wbr>AUTONOMOUS-TARGET-DATA-SPEC.md</code></a></dd>`,
+    );
+    const main = html.slice(0, html.indexOf("<footer>"));
+    const githubHrefs = [...main.matchAll(/href="(https:\/\/github\.com[^"]*)"/g)].map(([, href]) => href);
+    expect(githubHrefs).toEqual(
+      CONSUMER_POLICIES.flatMap((policy) => policy.sources.map(([, path]) => `${SOURCE_REPO}/blob/main/${path}`)),
+    );
+    for (const policy of CONSUMER_POLICIES) {
+      for (const [, path] of policy.sources) expect(existsSync(resolve(REPO_ROOT, path)), path).toBe(true);
+    }
     // A page with no table links the shared stylesheet too (§13 decision 2).
     expect(html).toContain(`<link rel="stylesheet" href="${RESTACK_STYLESHEET_HREF}">`);
   });
@@ -230,6 +245,9 @@ describe("GET /docs/concepts/<term>", () => {
     expect(observation).toContain("<dt>Scope</dt><dd>Protocol term</dd>");
     expect(observation).toContain("<h2>Tagscan policy</h2>");
     expect(observation).toContain(escapeHtml(SELECTION_POLICY_COPY));
+    expect(observation).toContain(
+      `<a href="${SOURCE_REPO}/blob/main/apps/explorer/lib/observations.ts" rel="external"><code translate="no">apps/<wbr>explorer/<wbr>lib/<wbr>observations.ts</code></a>`,
+    );
   });
 
   it.each(["no-such-term", "__proto__", "Tagging-Record"])("answers 404 not_found for %s", async (slug) => {
@@ -423,17 +441,35 @@ describe("GET /about", () => {
     expect(html).not.toContain("same rows, same cursor");
   });
 
-  it("names sources as text with repo paths; the only GitHub link is Feedback", async () => {
+  it("links each source it names to the repository on GitHub (ets-tnk3)", async () => {
     stubMeta(okMeta());
     const html = await (await aboutGET(request("/about"))).text();
     const githubHrefs = [...html.matchAll(/href="(https:\/\/github\.com[^"]*)"/g)].map(([, href]) => href);
-    // One in the Sources list, one in the §3 footer.
-    expect(githubHrefs).toEqual([FEEDBACK_URL, FEEDBACK_URL]);
+    const documents = [
+      "docs/design/PLAIN-HTML.md",
+      "docs/architecture/ADR-003-ETSCAN-PLAIN-HTML-RENDERING.md",
+      "docs/architecture/ETS-PROTOCOL-CONSTITUTION.md",
+    ];
+    expect(githubHrefs).toEqual([
+      // "Other ways to read the same data": the subgraph folder, then the repository.
+      `${SOURCE_REPO}/tree/main/apps/data-api`,
+      SOURCE_REPO,
+      // Sources: the repository, Feedback, then each document.
+      SOURCE_REPO,
+      FEEDBACK_URL,
+      ...documents.map((path) => `${SOURCE_REPO}/blob/main/${path}`),
+      // The §3 footer.
+      FEEDBACK_URL,
+    ]);
+    for (const path of ["apps/data-api", ...documents]) expect(existsSync(resolve(REPO_ROOT, path)), path).toBe(true);
     expect(html).toContain(
-      '<li>Source repository: <code translate="no">https:/<wbr>/<wbr>github.com/<wbr>ethereum-tag-service/<wbr>ets</code></li>\n<li><a href="https://github.com/ethereum-tag-service/ets/issues" rel="external">Feedback</a></li>',
+      '<dt>Your own graph-node</dt><dd>Run graph-node with the open-source subgraph: <a href="https://github.com/ethereum-tag-service/ets/tree/main/apps/data-api" rel="external"><code translate="no">apps/<wbr>data-api</code></a> in <a href="https://github.com/ethereum-tag-service/ets" rel="external"><code translate="no">https:/<wbr>/<wbr>github.com/<wbr>ethereum-tag-service/<wbr>ets</code></a>.</dd>',
     );
     expect(html).toContain(
-      '<li>Tagscan plain-HTML design language: <code translate="no">docs/<wbr>design/<wbr>PLAIN-HTML.md</code></li>',
+      '<li>Source repository: <a href="https://github.com/ethereum-tag-service/ets" rel="external"><code translate="no">https:/<wbr>/<wbr>github.com/<wbr>ethereum-tag-service/<wbr>ets</code></a></li>\n<li><a href="https://github.com/ethereum-tag-service/ets/issues" rel="external">Feedback</a></li>',
+    );
+    expect(html).toContain(
+      '<li>Tagscan plain-HTML design language: <a href="https://github.com/ethereum-tag-service/ets/blob/main/docs/design/PLAIN-HTML.md" rel="external"><code translate="no">docs/<wbr>design/<wbr>PLAIN-HTML.md</code></a></li>',
     );
   });
 
