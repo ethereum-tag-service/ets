@@ -95,8 +95,7 @@ service states:
 - No local process matching `channel-api|tagcaster|processor|fastify`; local
   Postgres and Anvil containers exited.
 
-Still running: two Fly Postgres apps, Fly Prometheus, and on this host
-`ets-mcp.service` (the repository's read-only MCP connector for claude.ai).
+Still running: two Fly Postgres apps and Fly Prometheus.
 None holds an ETS role (`role-grants.txt`), and the transaction went from
 the agent directly to ETSChannel (`tx-receipt.json`). The Vercel-hosted
 apps hold no signing path: t4.ag has no API routes and writes only through
