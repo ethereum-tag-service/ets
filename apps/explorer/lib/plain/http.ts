@@ -12,16 +12,21 @@ import { PREVIEW_PREFIX } from "./preview";
 export const SITE_ORIGIN = "https://sepolia.scan.ets.xyz";
 
 /**
- * The ETS source repository. It is private, so pages name sources as text
- * (title and repo path), never as links; links return when ets-tnk3 makes
- * the repository public.
+ * The ETS source repository. It is public, so pages link each source they
+ * name: the repository itself, and a file or folder through `sourceUrl`
+ * (`ets-tnk3`).
  */
 export const SOURCE_REPO = "https://github.com/ethereum-tag-service/ets";
 
+/** GitHub URL of a repo path on `main`: `blob` for a file, `tree` for a folder. */
+export function sourceUrl(path: string, kind: "blob" | "tree" = "blob"): string {
+  return `${SOURCE_REPO}/${kind}/main/${path}`;
+}
+
 /**
  * Where readers send feedback: the repository's GitHub issues, linked from
- * the §3 footer and the `/about` sources (`ets-zpdc.13`). Its change merges
- * when the repository goes public, so the link resolves for everyone.
+ * the §3 footer and the `/about` sources (`ets-zpdc.13`). The repository is
+ * public, so the link resolves for everyone.
  */
 export const FEEDBACK_URL = `${SOURCE_REPO}/issues`;
 

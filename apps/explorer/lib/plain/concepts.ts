@@ -13,6 +13,7 @@ import { type TermEntry, type TermSlug, getTerm, listTerms } from "@/lib/copy";
 import { SELECTION_POLICY_COPY, SELECTION_POLICY_VERSION } from "@/lib/observations";
 import { escapeHtml } from "./html";
 import { scanUrl } from "./http";
+import { sourceLink } from "./links";
 import type { IndexedMeta } from "./meta";
 import { renderPage } from "./shell";
 
@@ -133,12 +134,10 @@ function termList(terms: readonly TermEntry[]): string {
   return `<dl>\n${terms.map((t) => `<dt>${termLink(t)}</dt><dd>${escapeHtml(t.short)}</dd>`).join("\n")}\n</dl>`;
 }
 
-/** Sources are named as text (title and repo path); see `SOURCE_REPO` in `http.ts`. */
+/** Each source is its title, then the repo path as a link to the file (`sourceLink`). */
 function policyList(policies: readonly ConsumerPolicy[]): string {
   const items = policies.map((policy) => {
-    const sources = policy.sources
-      .map(([title, path]) => `${escapeHtml(title)}: <code translate="no">${escapeHtml(path)}</code>`)
-      .join("; ");
+    const sources = policy.sources.map(([title, path]) => `${escapeHtml(title)}: ${sourceLink(path)}`).join("; ");
     const version = policy.version === undefined ? "" : `\n<dd>Policy version ${policy.version}</dd>`;
     return `<dt id="${escapeHtml(policy.id)}">${escapeHtml(policy.name)}</dt><dd>${escapeHtml(policy.statement)}</dd>${version}\n<dd>Source: ${sources}</dd>`;
   });

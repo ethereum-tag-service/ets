@@ -156,6 +156,13 @@ source repository:
 `<li><a href="https://github.com/ethereum-tag-service/ets/issues" rel="external">Feedback</a></li>`.
 JSON and Atom responses carry no footer and no feedback link.
 
+**Source links** (`ets-tnk3`). The repository is public. `/about` and the
+Concepts policy sources link each source they name: the repository as its
+URL, and a file or folder as its repo path, linked to that path on `main`
+(`/blob/main/<path>` for a file, `/tree/main/<path>` for a folder), from
+`sourceRepoLink` and `sourceLink` in `lib/plain/links.ts`:
+`<li>Tagscan plain-HTML design language: <a href="https://github.com/ethereum-tag-service/ets/blob/main/docs/design/PLAIN-HTML.md" rel="external"><code translate="no">docs/<wbr>design/<wbr>PLAIN-HTML.md</code></a></li>`.
+
 **The layer below** (`ets-zpdc.25`). Which surfaces name the data endpoint
 and which name the layer below (the two "layer below" rows above) is stated
 once, in

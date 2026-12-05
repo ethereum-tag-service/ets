@@ -8,8 +8,8 @@
 
 import { ERROR_STATUS, type ErrorCode } from "./errors";
 import { endpointText, escapeHtml, fullId, uriText } from "./html";
-import { FEEDBACK_URL, SITE_ORIGIN, SOURCE_REPO, scanUrl } from "./http";
-import { contractLink } from "./links";
+import { FEEDBACK_URL, SITE_ORIGIN, scanUrl } from "./http";
+import { contractLink, sourceLink, sourceRepoLink } from "./links";
 import { PAGE_SIZE } from "./list";
 import type { IndexedMeta } from "./meta";
 import {
@@ -118,7 +118,7 @@ function otherWaysSection(meta: IndexedMeta | null, network: NetworkIdentity): s
   return `<dl>
 <dt>Subgraph endpoint</dt><dd>${endpoint(network)}</dd>${ownKey}
 <dt>Subgraph deployment</dt><dd>${meta ? fullId(meta.deployment) : "unknown"}</dd>
-<dt>Your own graph-node</dt><dd>Run graph-node with the open-source subgraph: ${code("apps/data-api")} in ${code(SOURCE_REPO)}.</dd>
+<dt>Your own graph-node</dt><dd>Run graph-node with the open-source subgraph: ${sourceLink("apps/data-api", "tree")} in ${sourceRepoLink()}.</dd>
 </dl>`;
 }
 
@@ -182,7 +182,7 @@ function errorSection(): string {
 <dl>\n${items.join("\n")}\n</dl>`;
 }
 
-/** Repository documents named on `/about`: title and repo path, as text (`SOURCE_REPO`). */
+/** Repository documents named on `/about`: title, and the repo path as a link to the file (`sourceLink`). */
 const SOURCE_DOCUMENTS: ReadonlyArray<readonly [title: string, path: string]> = [
   ["Tagscan plain-HTML design language", "docs/design/PLAIN-HTML.md"],
   ["Tagscan plain-HTML rendering (ADR-003)", "docs/architecture/ADR-003-ETSCAN-PLAIN-HTML-RENDERING.md"],
@@ -190,11 +190,11 @@ const SOURCE_DOCUMENTS: ReadonlyArray<readonly [title: string, path: string]> = 
 ];
 
 function sourcesSection(): string {
-  const documents = SOURCE_DOCUMENTS.map(([title, path]) => `<li>${escapeHtml(title)}: ${code(path)}</li>`);
+  const documents = SOURCE_DOCUMENTS.map(([title, path]) => `<li>${escapeHtml(title)}: ${sourceLink(path)}</li>`);
   return `<p>Tagscan reads the indexed subgraph and is not a source of protocol truth. The contracts on chain are authoritative; each contract above links to its BaseScan page.</p>
 <ul>
 <li><a href="https://ets.xyz" rel="external">Ethereum Tag Service</a></li>
-<li>Source repository: ${code(SOURCE_REPO)}</li>
+<li>Source repository: ${sourceRepoLink()}</li>
 <li><a href="${FEEDBACK_URL}" rel="external">Feedback</a></li>
 ${documents.join("\n")}
 </ul>`;

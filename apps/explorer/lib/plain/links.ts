@@ -1,12 +1,13 @@
 /**
  * Relationship links (PLAIN-HTML.md M2) and tag links (M5). Every entity
  * reference is an anchor to its canonical Tagscan URL; transactions and
- * contracts link to BaseScan through `lib/explorerUrl.ts`.
+ * contracts link to BaseScan through `lib/explorerUrl.ts`; repository
+ * sources link to GitHub through `sourceUrl`.
  */
 
 import { BASESCAN_ADDR, BASESCAN_TX } from "@/lib/explorerUrl";
-import { bdi, escapeHtml, shortValue } from "./html";
-import { scanUrl } from "./http";
+import { bdi, escapeHtml, shortValue, uriText } from "./html";
+import { SOURCE_REPO, scanUrl, sourceUrl } from "./http";
 
 /** M2: one markup for an address shown as a link (tagger, creator, owner, sponsor, submitter). */
 export function userLink(address: string): string {
@@ -38,6 +39,16 @@ export function txLink(hash: string): string {
 export function contractLink(address: string): string {
   const a = address.toLowerCase();
   return `<a href="${escapeHtml(BASESCAN_ADDR + a)}" rel="external"><code translate="no">${escapeHtml(a)}</code></a>`;
+}
+
+/** The source repository as a link, its URL as the text with P2 `<wbr>`s. */
+export function sourceRepoLink(): string {
+  return `<a href="${escapeHtml(SOURCE_REPO)}" rel="external"><code translate="no">${uriText(SOURCE_REPO)}</code></a>`;
+}
+
+/** A repo path as a link to that file (or folder, `tree`) on GitHub, the path as the text with P2 `<wbr>`s. */
+export function sourceLink(path: string, kind: "blob" | "tree" = "blob"): string {
+  return `<a href="${escapeHtml(sourceUrl(path, kind))}" rel="external"><code translate="no">${uriText(path)}</code></a>`;
 }
 
 export interface TagRef {
