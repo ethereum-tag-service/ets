@@ -25,7 +25,3 @@ https://api-staging.ets.xyz/healthz 404
 ets-anvil Exited (0) 25 hours ago
 ets-core-postgres Exited (0) 26 hours ago
 ets-tagcaster-postgres Exited (0) 26 hours ago
-## systemd ets units
-ets-beads-aclfix.path                                                                                                                     loaded    failed   failed    Watch .beads for files recreated with mode 600
-ets-beads-aclfix.service                                                                                                                  loaded    failed   failed    Repair .beads shared permissions (ubuntu <-> etsmcp)
-ets-mcp.service                                                                                                                           loaded    active   running   ETS monorepo MCP server (claude.ai custom connector)
