@@ -1,5 +1,3 @@
-![composable-banner](https://github.com/user-attachments/assets/0297b01d-3a97-4c1a-8f72-1f0c63a411e6)
-
 # Ethereum Tag Service
 
 **An open, onchain registry of who tagged what.**
